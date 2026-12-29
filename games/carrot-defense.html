@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#68c948" />
+<title>保卫萝卜 - 网页版</title>
+<style>
+  :root {
+    --bg-meadow: #3f7d2f;
+    --panel: rgba(255, 251, 236, 0.96);
+    --wood: #6b4226;
+    --wood-dark: #442815;
+    --gold: #f59e0b;
+    --green: #58c93a;
+    --green-dark: #2f8b19;
+    --orange: #ff9c2a;
+    --orange-dark: #c45c00;
+    --blue: #38bdf8;
+    --blue-dark: #0369a1;
+    --red: #f43f5e;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: linear-gradient(160deg, #5cc654 0%, #3d9142 55%, #2b6b38 100%);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  #app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding:
+      calc(8px + var(--safe-top))
+      calc(8px + var(--safe-right))
+      calc(8px + var(--safe-bottom))
+      calc(8px + var(--safe-left));
+    gap: 6px;
+  }
+
+  /* Top Bar */
+  .topbar {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 12;
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  .pill {
+    background: rgba(54, 32, 16, 0.80);
+    border: 2px solid rgba(255, 232, 170, 0.55);
+    border-radius: 999px;
+    padding: 4px 9px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .gold { color: #fde047; }
+  .pill .hp { color: #fb7185; }
+
+  .hud-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ibtn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 6px;
+    border-radius: 11px;
+    border: 2.5px solid var(--wood-dark);
+    background: linear-gradient(180deg, #ffe7a8 0%, #f5b942 100%);
+    color: var(--wood-dark);
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood-dark), inset 0 2px 0 rgba(255,255,255,0.65);
+    transition: transform 0.06s ease;
+  }
+  .ibtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
+  .ibtn.fast { background: linear-gradient(180deg, #a5f3fc 0%, #22d3ee 100%); }
+  .ibtn svg { width: 17px; height: 17px; fill: currentColor; }
+
+  /* Board Wrapper */
+  .board-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-frame {
+    position: relative;
+    border: 5px solid var(--wood-dark);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #6cc954;
+    box-shadow: 0 10px 0 rgba(68, 40, 21, 0.55), 0 16px 36px rgba(0, 0, 0, 0.35);
+    line-height: 0;
+  }
+
+  canvas#game {
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* Bottom Bar / Build Toolbar */
+  .bottom-bar {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 12;
+  }
+
+  .tower-dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    background: rgba(54, 32, 16, 0.78);
+    border: 2.5px solid rgba(255, 232, 170, 0.45);
+    border-radius: 16px;
+    padding: 5px 8px;
+    overflow-x: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+  }
+
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 50px;
+    flex: 1;
+    padding: 4px 3px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background: rgba(255,255,255,0.10);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .dock-item.selected {
+    background: rgba(254, 240, 138, 0.28);
+    border-color: #fde047;
+    transform: translateY(-2px);
+  }
+  .dock-item.cant { opacity: 0.45; }
+  .dock-item .emoji { font-size: 18px; line-height: 1.1; }
+  .dock-item .cost { color: #fde047; font-size: 10px; font-variant-numeric: tabular-nums; }
+
+  .wave-btn {
+    flex-shrink: 0;
+    border: 3px solid var(--wood-dark);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffba52 0%, #f97316 100%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 8px 10px;
+    cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 0 var(--wood-dark), inset 0 2px 0 rgba(255,255,255,0.45);
+    white-space: nowrap;
+    display: none;
+  }
+  .wave-btn.show { display: block; animation: pulseWave 1s ease-in-out infinite; }
+  .wave-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dark); }
+  @keyframes pulseWave {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* Floating Tile Popover (Build / Upgrade / Sell) */
+  .tile-pop {
+    position: absolute;
+    z-index: 20;
+    display: none;
+    background: rgba(48, 28, 12, 0.94);
+    border: 3px solid #fde047;
+    border-radius: 14px;
+    padding: 6px;
+    gap: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.48);
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+    animation: popScale 0.14s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .tile-pop.show { display: flex; }
+  @keyframes popScale {
+    from { opacity: 0; transform: translate(-50%, 4px) scale(0.8); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+
+  .pop-btn {
+    min-width: 50px;
+    border: 2px solid rgba(255,255,255,0.28);
+    border-radius: 10px;
+    padding: 5px 6px;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pop-btn .e { font-size: 17px; line-height: 1.1; }
+  .pop-btn .p { color: #fde047; font-size: 10px; }
+  .pop-btn.upg { background: linear-gradient(180deg, #4ade80, #16a34a); border-color: #bbf7d0; }
+  .pop-btn.sell { background: linear-gradient(180deg, #fb7185, #e11d48); border-color: #fecdd3; }
+  .pop-btn.cant { opacity: 0.4; }
+  .pop-btn:active { transform: scale(0.92); }
+
+  /* Tip banner inside board */
+  .tip-pill {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(46, 26, 12, 0.80);
+    color: #fff6d6;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,224,130,0.55);
+    pointer-events: none;
+    z-index: 15;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .tip-pill.show { opacity: 1; }
+
+  /* Overlays / Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(20, 42, 18, 0.56);
+    backdrop-filter: blur(3px);
+  }
+  .overlay.show { display: flex; }
+
+  .card {
+    background: var(--panel);
+    border: 5px solid var(--wood-dark);
+    border-radius: 26px;
+    box-shadow: 0 10px 0 rgba(68, 40, 21, 0.82), 0 22px 44px rgba(0,0,0,0.4), inset 0 3px 0 rgba(255,255,255,0.85);
+    padding: 20px 20px 22px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    color: var(--wood-dark);
+    animation: modalIn 0.24s cubic-bezier(0.2, 1.32, 0.4, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.84) translateY(14px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .logo {
+    margin: 0 0 6px;
+    font-size: 38px;
+    font-weight: 900;
+    color: #ff6f19;
+    -webkit-text-stroke: 2px var(--wood-dark);
+    paint-order: stroke fill;
+    text-shadow: 0 5px 0 rgba(107, 66, 38, 0.35);
+    letter-spacing: 2px;
+  }
+  .sub {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #6d4c2f;
+    line-height: 1.5;
+  }
+
+  .maps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .map-tile {
+    border: 3px solid var(--wood-dark);
+    border-radius: 16px;
+    padding: 10px 4px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    box-shadow: 0 4px 0 var(--wood-dark), inset 0 2px 0 rgba(255,255,255,0.65);
+    color: var(--wood-dark);
+    font-weight: 900;
+    transition: transform 0.08s ease;
+  }
+  .map-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dark); }
+  .map-tile.sel { outline: 3px solid #fde047; outline-offset: 2px; }
+  .map-tile .m-ico { font-size: 26px; line-height: 1; }
+  .map-tile .m-name { font-size: 12px; }
+  .map-tile .m-meta { font-size: 10px; opacity: 0.8; }
+  .map-tile .m-badge { font-size: 11px; color: #c2410c; min-height: 14px; }
+
+  .btn {
+    border: 4px solid var(--wood-dark);
+    border-radius: 18px;
+    padding: 12px 26px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.35);
+    box-shadow: 0 5px 0 var(--wood-dark), inset 0 2px 0 rgba(255,255,255,0.45);
+    width: 100%;
+    background: linear-gradient(180deg, #7be655 0%, var(--green) 55%, var(--green-dark) 100%);
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--wood-dark); }
+  .btn.orange { background: linear-gradient(180deg, #ffc15a 0%, var(--orange) 55%, var(--orange-dark) 100%); margin-top: 8px; }
+  .btn.blue { background: linear-gradient(180deg, #7dd3fc 0%, var(--blue) 55%, var(--blue-dark) 100%); margin-top: 8px; font-size: 15px; padding: 10px 18px; }
+
+  .res-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 6px 10px;
+    background: rgba(107, 66, 38, 0.10);
+    border-radius: 12px;
+    margin: 5px 0;
+  }
+  .res-row strong { color: #c2410c; }
+  .medal { font-size: 56px; line-height: 1; margin: 4px 0 8px; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.2)); }
+
+  @media (max-width: 420px) {
+    .pill { font-size: 11px; padding: 3px 7px; }
+    .ibtn { min-width: 31px; height: 31px; }
+    .dock-item { min-width: 46px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top HUD -->
+  <header class="topbar">
+    <div class="hud-stats">
+      <div class="pill">第 <span class="gold" id="hud-wave">1/12</span> 波</div>
+      <div class="pill">💰 <span class="gold" id="hud-coins">420</span></div>
+      <div class="pill">❤️ <span class="hp" id="hud-hp">10</span></div>
+    </div>
+    <div class="hud-btns">
+      <button class="ibtn" id="btn-speed" title="倍速">1×</button>
+      <button class="ibtn" id="btn-sound" title="音效">
+        <svg id="ico-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        <svg id="ico-off" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25A7 7 0 0 1 14 18.7v2.06a9 9 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+      </button>
+      <button class="ibtn" id="btn-pause" title="暂停">
+        <svg id="ico-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        <svg id="ico-play" viewBox="0 0 24 24" style="display:none"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="ibtn" id="btn-maps" title="选关">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v3H4zm0 5h16v3H4zm0 5h16v3H4z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Canvas Arena -->
+  <main class="board-wrap" id="board-wrap">
+    <div class="board-frame" id="board-frame">
+      <canvas id="game"></canvas>
+      <div class="tip-pill" id="tip-pill">点击草地造炮台 · 点击障碍物或怪物集火</div>
+      <div class="tile-pop" id="tile-pop"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Build Dock -->
+  <footer class="bottom-bar">
+    <div class="tower-dock" id="tower-dock"></div>
+    <button class="wave-btn" id="btn-next-wave">出怪 +20💰</button>
+  </footer>
+</div>
+
+<!-- Start / Map Select Overlay -->
+<div class="overlay show" id="overlay-start">
+  <div class="card">
+    <h1 class="logo">保卫萝卜</h1>
+    <p class="sub">点击空地建造炮台 · 升级进化打怪<br>点击障碍物或怪物可<strong>集火攻击</strong>！</p>
+    <div class="maps-grid" id="maps-grid"></div>
+    <button class="btn" id="btn-start">开始保卫</button>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="overlay-pause">
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:26px">游戏暂停</h2>
+    <p class="sub" id="pause-map-name">青草平原</p>
+    <button class="btn" id="btn-resume">继续游戏</button>
+    <button class="btn orange" id="btn-restart">重新开始</button>
+    <button class="btn blue" id="btn-pause-maps">切换地图</button>
+  </div>
+</div>
+
+<!-- Victory Overlay -->
+<div class="overlay" id="overlay-win">
+  <div class="card">
+    <div class="medal" id="win-medal">🏆</div>
+    <h2 style="margin:0 0 6px;font-size:26px" id="win-title">金萝卜通关！</h2>
+    <div class="res-row"><span>萝卜剩余血量</span><strong id="win-hp">10 / 10</strong></div>
+    <div class="res-row"><span>清除障碍物</span><strong id="win-props">0</strong></div>
+    <div class="res-row"><span>剩余金币</span><strong id="win-coins">0</strong></div>
+    <button class="btn" id="btn-win-next" style="margin-top:12px">下一关</button>
+    <button class="btn orange" id="btn-win-retry">再玩一次</button>
+    <button class="btn blue" id="btn-win-maps">选择地图</button>
+  </div>
+</div>
+
+<!-- Lose Overlay -->
+<div class="overlay" id="overlay-lose">
+  <div class="card">
+    <div class="medal">😭</div>
+    <h2 style="margin:0 0 6px;font-size:26px">萝卜被吃掉啦！</h2>
+    <p class="sub" id="lose-sub">坚持到了第 1 波，多利用冰冻星和太阳花吧</p>
+    <button class="btn" id="btn-lose-retry">重新挑战</button>
+    <button class="btn blue" id="btn-lose-maps">选择地图</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // CONSTANTS, MAPS & TOWERS
+  // =========================================================================
+  const COLS = 8;
+  const ROWS = 10;
+  const TILE = 60;
+  const W = COLS * TILE; // 480
+  const H = ROWS * TILE; // 600
+  const STORAGE_KEY = 'carrot_defense_web_v1';
+
+  const TOWER_DEFS = {
+    bottle: {
+      id: 'bottle', name: '瓶子炮', emoji: '🍼', color: '#4ade80',
+      costs: [100, 140, 200],
+      ranges: [132, 152, 174],
+      dmgs: [18, 34, 62],
+      rates: [0.42, 0.34, 0.27],
+      desc: '快射单攻'
+    },
+    frost: {
+      id: 'frost', name: '冰冻星', emoji: '❄️', color: '#38bdf8',
+      costs: [120, 160, 220],
+      ranges: [128, 146, 166],
+      dmgs: [14, 24, 38],
+      rates: [1.05, 0.90, 0.78],
+      slows: [0.38, 0.50, 0.62],
+      desc: '范围减速'
+    },
+    fan: {
+      id: 'fan', name: '风扇塔', emoji: '🌀', color: '#22d3ee',
+      costs: [160, 210, 280],
+      ranges: [148, 168, 192],
+      dmgs: [26, 48, 82],
+      rates: [1.12, 0.92, 0.76],
+      desc: '穿透直线'
+    },
+    sun: {
+      id: 'sun', name: '太阳花', emoji: '🌻', color: '#facc15',
+      costs: [180, 240, 320],
+      ranges: [108, 124, 142],
+      dmgs: [28, 52, 88],
+      rates: [1.18, 1.00, 0.85],
+      desc: '全圈AOE'
+    },
+    rocket: {
+      id: 'rocket', name: '火箭塔', emoji: '🚀', color: '#f43f5e',
+      costs: [220, 280, 360],
+      ranges: [175, 200, 228],
+      dmgs: [54, 96, 165],
+      rates: [1.55, 1.32, 1.12],
+      splash: [62, 74, 88],
+      desc: '远距爆炸'
+    }
+  };
+  const TOWER_LIST = ['bottle', 'frost', 'fan', 'sun', 'rocket'];
+
+  const MAPS = [
+    {
+      id: 0, name: '青草平原', emoji: '🌿', waves: 12, startCoins: 420,
+      tileBg: '#78d25a', tileAlt: '#6ec752', roadBg: '#f3e3bd', roadEdge: '#c9a972',
+      bgGrad: 'linear-gradient(160deg, #5cc654 0%, #3d9142 55%, #2b6b38 100%)',
+      path: [[1,1],[6,1],[6,3],[1,3],[1,6],[6,6],[6,8],[3,8]],
+      props: [
+        [0,0,'bush'],[3,0,'flower'],[5,0,'crate'],[7,0,'tree'],
+        [2,2,'chest'],[4,2,'bush'],[7,2,'flower'],
+        [3,4,'pumpkin'],[4,4,'crate'],[6,4,'bush'],[2,5,'chest'],[5,5,'flower'],
+        [0,6,'tree'],[7,6,'bush'],[2,7,'crate'],[4,7,'chest'],[0,8,'flower'],[7,9,'tree'],[2,9,'bush'],[5,9,'pumpkin']
+      ]
+    },
+    {
+      id: 1, name: '夏日沙滩', emoji: '🏖️', waves: 14, startCoins: 460,
+      tileBg: '#fce39c', tileAlt: '#f7d988', roadBg: '#fff6de', roadEdge: '#d9b56c',
+      bgGrad: 'linear-gradient(160deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%)',
+      path: [[0,2],[2,2],[2,7],[4,7],[4,1],[6,1],[6,8],[3,8]],
+      props: [
+        [0,0,'star'],[2,0,'shell'],[5,0,'crate'],[7,0,'palm'],
+        [1,1,'shell'],[3,2,'chest'],[5,3,'umbrella'],[7,3,'star'],
+        [0,4,'palm'],[1,5,'crate'],[3,5,'chest'],[5,5,'shell'],[7,5,'crab'],
+        [0,6,'chest'],[5,6,'flower'],[1,8,'palm'],[7,9,'shell'],[4,9,'crate']
+      ]
+    },
+    {
+      id: 2, name: '秋日枫林', emoji: '🍁', waves: 16, startCoins: 500,
+      tileBg: '#d8e06c', tileAlt: '#cdd561', roadBg: '#f1d6b8', roadEdge: '#b88354',
+      bgGrad: 'linear-gradient(160deg, #f59e0b 0%, #d97706 52%, #92400e 100%)',
+      path: [[0,1],[7,1],[7,8],[1,8],[1,3],[5,3],[5,6],[3,6],[3,5]],
+      props: [
+        [2,0,'maple'],[4,0,'crate'],[6,0,'pumpkin'],
+        [3,2,'chest'],[5,2,'flower'],[0,3,'tree'],[0,5,'chest'],
+        [2,4,'mushroom'],[4,4,'chest'],[6,5,'pumpkin'],[2,7,'crate'],[4,7,'chest'],[6,7,'maple'],
+        [0,9,'maple'],[3,9,'bush'],[5,9,'flower'],[7,9,'tree']
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // PERSISTENCE
+  // =========================================================================
+  let progress = { medals: {} }; // mapId -> 0|1(pass)|2(silver)|3(gold)
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (raw && raw.medals) progress.medals = raw.medals;
+  } catch (e) {}
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+  }
+
+  // =========================================================================
+  // PROCEDURAL AUDIO
+  // =========================================================================
+  const AudioFX = {
+    ctx: null, muted: false, lastShot: 0,
+    unlock() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) try { this.ctx = new AC(); } catch (e) {}
+    },
+    toggle() { this.muted = !this.muted; return this.muted; },
+    _tone(type, f1, f2, dur, vol = 0.08, delay = 0) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime + delay;
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t);
+      if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    },
+    build() { this._tone('triangle', 320, 620, 0.12, 0.10); },
+    upgrade() {
+      this._tone('triangle', 523, 659, 0.10, 0.10);
+      this._tone('triangle', 659, 1046, 0.16, 0.10, 0.07);
+    },
+    sell() { this._tone('sine', 780, 1040, 0.10, 0.08); },
+    coin() { this._tone('sine', 920 + Math.random() * 140, 1280, 0.07, 0.045); },
+    shoot(kind) {
+      const n = performance.now();
+      if (n - this.lastShot < 60) return;
+      this.lastShot = n;
+      if (kind === 'bottle') this._tone('sine', 540, 280, 0.055, 0.045);
+      else if (kind === 'frost') this._tone('sine', 880, 1280, 0.09, 0.04);
+      else if (kind === 'fan') this._tone('triangle', 420, 260, 0.09, 0.05);
+      else if (kind === 'sun') this._tone('triangle', 260, 460, 0.13, 0.05);
+      else if (kind === 'rocket') this._tone('sawtooth', 220, 90, 0.16, 0.055);
+    },
+    boom() { this._tone('triangle', 145, 42, 0.22, 0.13); },
+    propBreak() { this._tone('triangle', 380, 160, 0.12, 0.08); },
+    carrotGiggle() {
+      this._tone('sine', 680, 920, 0.09, 0.08);
+      this._tone('sine', 920, 1180, 0.09, 0.07, 0.07);
+    },
+    hurt() {
+      this._tone('sawtooth', 320, 140, 0.18, 0.12);
+    },
+    wave() {
+      this._tone('triangle', 440, 587, 0.16, 0.08);
+      this._tone('triangle', 587, 659, 0.18, 0.08, 0.12);
+    },
+    win() {
+      [523, 659, 784, 1046].forEach((f, i) => this._tone('triangle', f, f, 0.26, 0.11, i * 0.10));
+    },
+    lose() {
+      [392, 349, 311, 261].forEach((f, i) => this._tone('sawtooth', f, f * 0.94, 0.25, 0.07, i * 0.14));
+    }
+  };
+
+  // =========================================================================
+  // GAME STATE
+  // =========================================================================
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const boardFrame = document.getElementById('board-frame');
+  const boardWrap = document.getElementById('board-wrap');
+  const tilePop = document.getElementById('tile-pop');
+
+  // Polyfill roundRect for older mobile WebViews
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const rr = Math.min(Array.isArray(r) ? r[0] : (r || 0), Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+      this.moveTo(x + rr, y);
+      this.arcTo(x + w, y, x + w, y + h, rr);
+      this.arcTo(x + w, y + h, x, y + h, rr);
+      this.arcTo(x, y + h, x, y, rr);
+      this.arcTo(x, y, x + w, y, rr);
+      this.closePath();
+      return this;
+    };
+  }
+
+  let dpr = 1;
+  let displayScale = 1;
+
+  let mode = 'start'; // 'start' | 'playing' | 'paused' | 'win' | 'lose'
+  let mapIdx = 0;
+  let curMap = MAPS[0];
+  let pathTiles = new Set();
+  let pathPoints = []; // center pixel coordinates of waypoints
+
+  let speedMult = 1;
+  let gameTime = 0;
+  let coins = 420;
+  let carrotHp = 10;
+  let carrotBounce = 0;
+  let carrotBlink = 2.5;
+  let wave = 0;
+  let waveActive = false;
+  let spawnQueue = [];
+  let spawnTimer = 0;
+  let waveWaitTimer = 3.2;
+  let propsBroken = 0;
+
+  let towers = [];
+  let props = [];
+  let monsters = [];
+  let projectiles = [];
+  let particles = [];
+  let rings = [];
+  let floats = [];
+  let nextId = 1;
+
+  let selectedTile = null;   // {c, r}
+  let selectedTower = null;  // tower object
+  let focusTarget = null;    // { kind: 'monster'|'prop', id }
+  let quickBuildType = null; // optional dock highlight
+
+  // =========================================================================
+  // MAP & PATH HELPERS
+  // =========================================================================
+  function tileKey(c, r) { return c + ',' + r; }
+  function tileCenter(c, r) { return { x: (c + 0.5) * TILE, y: (r + 0.5) * TILE }; }
+
+  function buildPathData(m) {
+    pathTiles.clear();
+    pathPoints = m.path.map(([c, r]) => tileCenter(c, r));
+    for (let i = 0; i < m.path.length - 1; i++) {
+      let [c1, r1] = m.path[i];
+      const [c2, r2] = m.path[i + 1];
+      const dc = Math.sign(c2 - c1), dr = Math.sign(r2 - r1);
+      while (c1 !== c2 || r1 !== r2) {
+        pathTiles.add(tileKey(c1, r1));
+        c1 += dc; r1 += dr;
+      }
+      pathTiles.add(tileKey(c2, r2));
+    }
+  }
+
+  function loadMap(idx, startImmediately = false) {
+    mapIdx = ((idx % MAPS.length) + MAPS.length) % MAPS.length;
+    curMap = MAPS[mapIdx];
+    document.body.style.background = curMap.bgGrad;
+    buildPathData(curMap);
+
+    coins = curMap.startCoins;
+    carrotHp = 10;
+    carrotBounce = 0;
+    wave = 0;
+    waveActive = false;
+    spawnQueue = [];
+    spawnTimer = 0;
+    waveWaitTimer = 3.6;
+    propsBroken = 0;
+    towers = [];
+    monsters = [];
+    projectiles = [];
+    particles = [];
+    rings = [];
+    floats = [];
+    selectedTile = null;
+    selectedTower = null;
+    focusTarget = null;
+    quickBuildType = null;
+    hidePopover();
+
+    // Populate destructible props (skip any accidentally on path)
+    props = [];
+    for (const [c, r, kind] of curMap.props) {
+      if (pathTiles.has(tileKey(c, r))) continue;
+      const hp = kind === 'chest' ? 145 : (kind === 'tree' || kind === 'palm' || kind === 'maple' ? 120 : 80);
+      const reward = kind === 'chest' ? 110 : (kind === 'pumpkin' || kind === 'umbrella' ? 65 : 42);
+      const pos = tileCenter(c, r);
+      props.push({
+        id: nextId++, c, r, kind, x: pos.x, y: pos.y,
+        hp, maxHp: hp, reward, hitFlash: 0, removed: false
+      });
+    }
+
+    buildDock();
+    updateHUD();
+    hideOverlays();
+    document.getElementById('ico-pause').style.display = 'block';
+    document.getElementById('ico-play').style.display = 'none';
+    if (startImmediately) {
+      mode = 'playing';
+      showTip('点击草地造炮台 · 点击障碍物或怪物集火', 4500);
+    } else {
+      mode = 'start';
+      buildMapsGrid();
+      document.getElementById('overlay-start').classList.add('show');
+    }
+    resize();
+  }
+
+  // =========================================================================
+  // WAVE SPAWNING
+  // =========================================================================
+  function buildWaveQueue(w) {
+    const q = [];
+    const total = 6 + w * 2;
+    const isFinal = w === curMap.waves;
+    const isMidBoss = w === Math.floor(curMap.waves / 2);
+
+    for (let i = 0; i < total; i++) {
+      const r = Math.random();
+      if (w === 1) q.push('blob');
+      else if (w === 2) q.push(r < 0.4 ? 'imp' : 'blob');
+      else if (w === 3) q.push(r < 0.3 ? 'tank' : r < 0.6 ? 'imp' : 'blob');
+      else {
+        if (r < 0.22) q.push('slime');
+        else if (r < 0.44) q.push('tank');
+        else if (r < 0.72) q.push('imp');
+        else q.push('blob');
+      }
+    }
+    if (isMidBoss) q.push('boss');
+    if (isFinal) q.push('boss', 'boss');
+    return q;
+  }
+
+  function startNextWave(earlyBonus = false) {
+    if (wave >= curMap.waves || mode !== 'playing') return;
+    if (earlyBonus) {
+      coins += 20;
+      const startP = pathPoints[0];
+      addFloat(startP.x, startP.y - 12, '+20', '#fde047', true);
+      AudioFX.coin();
+    }
+    wave++;
+    waveActive = true;
+    spawnQueue = buildWaveQueue(wave);
+    spawnTimer = 0.2;
+    AudioFX.wave();
+    updateHUD();
+  }
+
+  function spawnMonster(type, wpIdx = 0, segT = 0, customX, customY) {
+    const scale = 1 + (wave - 1) * 0.28 + Math.max(0, wave - 8) * 0.14;
+    const defs = {
+      blob:  { hp: 58,  spd: 58,  r: 16, gold: 16, dmg: 1, color: '#fb7185', dark: '#be123c' },
+      imp:   { hp: 38,  spd: 92,  r: 13, gold: 18, dmg: 1, color: '#facc15', dark: '#a16207' },
+      tank:  { hp: 145, spd: 40,  r: 19, gold: 28, dmg: 2, color: '#a855f7', dark: '#581c87' },
+      slime: { hp: 82,  spd: 52,  r: 17, gold: 22, dmg: 1, color: '#34d399', dark: '#047857' },
+      mini:  { hp: 32,  spd: 74,  r: 11, gold: 8,  dmg: 1, color: '#6ee7b7', dark: '#059669' },
+      boss:  { hp: 620, spd: 34,  r: 26, gold: 140, dmg: 3, color: '#ef4444', dark: '#7f1d1d' }
+    };
+    const d = defs[type];
+    const p0 = pathPoints[wpIdx];
+    const hp = Math.round(d.hp * (type === 'boss' ? (1 + (wave - 5) * 0.22) : scale));
+    monsters.push({
+      id: nextId++,
+      type,
+      x: customX ?? p0.x,
+      y: customY ?? p0.y,
+      r: d.r,
+      hp, maxHp: hp,
+      spd: d.spd,
+      gold: d.gold,
+      dmg: d.dmg,
+      color: d.color,
+      dark: d.dark,
+      wp: wpIdx + 1,
+      dist: 0,
+      hop: Math.random() * Math.PI * 2,
+      slowTimer: 0,
+      slowPct: 0,
+      hitFlash: 0,
+      removed: false
+    });
+  }
+
+  // =========================================================================
+  // BUILD, UPGRADE, SELL, TARGET
+  // =========================================================================
+  function getTowerAt(c, r) { return towers.find(t => t.c === c && t.r === r) || null; }
+  function getPropAt(c, r) { return props.find(p => !p.removed && p.c === c && p.r === r) || null; }
+
+  function buildTower(c, r, type) {
+    const def = TOWER_DEFS[type];
+    const cost = def.costs[0];
+    if (coins < cost) return;
+    if (pathTiles.has(tileKey(c, r)) || getTowerAt(c, r) || getPropAt(c, r)) return;
+    coins -= cost;
+    const pos = tileCenter(c, r);
+    const t = {
+      id: nextId++, c, r, x: pos.x, y: pos.y,
+      type, lv: 0, angle: 0, cd: 0.15, recoil: 0, spin: 0, totalSpent: cost
+    };
+    towers.push(t);
+    spawnBurst(pos.x, pos.y, def.color, 10);
+    AudioFX.build();
+    selectedTile = null;
+    selectedTower = null;
+    quickBuildType = null;
+    hidePopover();
+    updateHUD();
+  }
+
+  function upgradeTower(t) {
+    if (!t || t.lv >= 2) return;
+    const def = TOWER_DEFS[t.type];
+    const cost = def.costs[t.lv + 1];
+    if (coins < cost) return;
+    coins -= cost;
+    t.lv++;
+    t.totalSpent += cost;
+    spawnBurst(t.x, t.y, '#fde047', 12);
+    addFloat(t.x, t.y - 18, `Lv.${t.lv + 1}!`, '#fde047', true);
+    AudioFX.upgrade();
+    selectedTower = null;
+    hidePopover();
+    updateHUD();
+  }
+
+  function sellTower(t) {
+    if (!t) return;
+    const refund = Math.round(t.totalSpent * 0.78);
+    coins += refund;
+    addFloat(t.x, t.y - 14, `+${refund}`, '#fde047', true);
+    spawnBurst(t.x, t.y, '#e2e8f0', 8);
+    towers = towers.filter(x => x.id !== t.id);
+    AudioFX.sell();
+    selectedTower = null;
+    hidePopover();
+    updateHUD();
+  }
+
+  function showBuildPopover(c, r) {
+    selectedTile = { c, r };
+    selectedTower = null;
+    tilePop.innerHTML = '';
+    for (const type of TOWER_LIST) {
+      const def = TOWER_DEFS[type];
+      const cost = def.costs[0];
+      const btn = document.createElement('button');
+      btn.className = 'pop-btn' + (coins < cost ? ' cant' : '');
+      btn.innerHTML = `<span class="e">${def.emoji}</span><span class="p">${cost}</span>`;
+      btn.title = `${def.name} · ${def.desc}`;
+      btn.addEventListener('click', (e) => { e.stopPropagation(); buildTower(c, r, type); });
+      tilePop.appendChild(btn);
+    }
+    positionPopover(c, r);
+  }
+
+  function showTowerPopover(t) {
+    selectedTower = t;
+    selectedTile = null;
+    const def = TOWER_DEFS[t.type];
+    tilePop.innerHTML = '';
+    if (t.lv < 2) {
+      const upgCost = def.costs[t.lv + 1];
+      const ub = document.createElement('button');
+      ub.className = 'pop-btn upg' + (coins < upgCost ? ' cant' : '');
+      ub.innerHTML = `<span class="e">▲</span><span class="p">${upgCost}</span>`;
+      ub.addEventListener('click', (e) => { e.stopPropagation(); upgradeTower(t); });
+      tilePop.appendChild(ub);
+    } else {
+      const maxB = document.createElement('div');
+      maxB.className = 'pop-btn';
+      maxB.style.cursor = 'default';
+      maxB.innerHTML = `<span class="e">★</span><span class="p">满级</span>`;
+      tilePop.appendChild(maxB);
+    }
+    const refund = Math.round(t.totalSpent * 0.78);
+    const sb = document.createElement('button');
+    sb.className = 'pop-btn sell';
+    sb.innerHTML = `<span class="e">出售</span><span class="p">+${refund}</span>`;
+    sb.addEventListener('click', (e) => { e.stopPropagation(); sellTower(t); });
+    tilePop.appendChild(sb);
+    positionPopover(t.c, t.r);
+  }
+
+  function positionPopover(c, r) {
+    tilePop.classList.add('show');
+    const px = ((c + 0.5) * TILE) * displayScale;
+    const py = ((r < 2 ? (r + 1) * TILE + 6 : r * TILE - 64)) * displayScale;
+    const frameW = W * displayScale;
+    const halfPop = Math.min(frameW * 0.5 - 4, (tilePop.offsetWidth || 260) * 0.5 + 4);
+    const clampedX = Math.max(halfPop, Math.min(frameW - halfPop, px));
+    tilePop.style.left = clampedX + 'px';
+    tilePop.style.top = Math.max(4, Math.min(H * displayScale - 64, py)) + 'px';
+  }
+
+  function hidePopover() {
+    tilePop.classList.remove('show');
+  }
+
+  // =========================================================================
+  // COMBAT HELPERS
+  // =========================================================================
+  function getFocusEntity() {
+    if (!focusTarget) return null;
+    if (focusTarget.kind === 'monster') {
+      const m = monsters.find(x => x.id === focusTarget.id && !x.removed);
+      if (m) return m;
+    } else {
+      const p = props.find(x => x.id === focusTarget.id && !x.removed);
+      if (p) return p;
+    }
+    focusTarget = null;
+    return null;
+  }
+
+  function damageMonster(m, dmg, slowPct = 0) {
+    if (!m || m.removed) return;
+    m.hp -= dmg;
+    m.hitFlash = 0.08;
+    if (slowPct > 0) {
+      m.slowPct = Math.max(m.slowPct, slowPct);
+      m.slowTimer = Math.max(m.slowTimer, 2.2);
+    }
+    if (m.hp <= 0) {
+      m.removed = true;
+      coins += m.gold;
+      addFloat(m.x, m.y - 10, `+${m.gold}`, '#fde047', m.type === 'boss');
+      spawnBurst(m.x, m.y, m.color, m.type === 'boss' ? 20 : 8);
+      AudioFX.coin();
+      if (m.type === 'slime') {
+        spawnMonster('mini', Math.max(0, m.wp - 1), 0, m.x - 10, m.y - 4);
+        spawnMonster('mini', Math.max(0, m.wp - 1), 0, m.x + 10, m.y + 4);
+      }
+      if (focusTarget && focusTarget.kind === 'monster' && focusTarget.id === m.id) focusTarget = null;
+      updateHUD();
+    }
+  }
+
+  function damageProp(p, dmg) {
+    if (!p || p.removed) return;
+    p.hp -= dmg;
+    p.hitFlash = 0.08;
+    if (p.hp <= 0) {
+      p.removed = true;
+      propsBroken++;
+      coins += p.reward;
+      addFloat(p.x, p.y - 10, `+${p.reward}`, '#fef08a', true);
+      spawnBurst(p.x, p.y, '#fbbf24', 12);
+      AudioFX.propBreak();
+      if (focusTarget && focusTarget.kind === 'prop' && focusTarget.id === p.id) focusTarget = null;
+      updateHUD();
+    }
+  }
+
+  function addFloat(x, y, text, color, big = false) {
+    floats.push({ x, y, vy: -38, text, color, big, life: 0.72, maxLife: 0.72 });
+  }
+
+  function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 110;
+      particles.push({
+        x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        r: 3 + Math.random() * 3.5, color, life: 0.35 + Math.random() * 0.2, maxLife: 0.55
+      });
+    }
+  }
+
+  // =========================================================================
+  // UPDATE LOOP
+  // =========================================================================
+  function update(rawDt) {
+    gameTime += rawDt;
+    if (carrotBounce > 0) carrotBounce = Math.max(0, carrotBounce - rawDt * 4);
+    carrotBlink -= rawDt;
+    if (carrotBlink < -0.14) carrotBlink = 2.6 + Math.random() * 2.5;
+
+    // Particles & floats always animate
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= rawDt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * rawDt; p.y += p.vy * rawDt; p.vx *= 0.92; p.vy *= 0.92;
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i];
+      rg.life -= rawDt;
+      if (rg.life <= 0) { rings.splice(i, 1); continue; }
+      const t = 1 - rg.life / rg.maxLife;
+      rg.r = 8 + (rg.maxR - 8) * (1 - Math.pow(1 - t, 3));
+    }
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      f.life -= rawDt;
+      if (f.life <= 0) { floats.splice(i, 1); continue; }
+      f.y += f.vy * rawDt;
+    }
+
+    if (mode !== 'playing') return;
+    const dt = rawDt * speedMult;
+
+    // Wave controller
+    if (!waveActive) {
+      if (wave < curMap.waves) {
+        waveWaitTimer -= dt;
+        if (waveWaitTimer <= 0) {
+          startNextWave(false);
+        }
+      }
+    } else if (spawnQueue.length > 0) {
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnMonster(spawnQueue.shift());
+        spawnTimer = Math.max(0.42, 0.96 - wave * 0.032);
+      }
+    } else if (monsters.length === 0) {
+      waveActive = false;
+      if (wave >= curMap.waves) {
+        finishWin();
+        return;
+      }
+      waveWaitTimer = 4.2;
+      updateHUD();
+    }
+
+    // Update props flash
+    for (const p of props) if (p.hitFlash > 0) p.hitFlash -= dt;
+
+    // Update monsters
+    for (const m of monsters) {
+      if (m.removed) continue;
+      if (m.hitFlash > 0) m.hitFlash -= dt;
+      if (m.slowTimer > 0) { m.slowTimer -= dt; if (m.slowTimer <= 0) m.slowPct = 0; }
+      const spd = m.spd * (1 - m.slowPct);
+      m.hop += dt * (m.type === 'imp' ? 14 : 8) * (1 - m.slowPct * 0.5);
+
+      const target = pathPoints[m.wp];
+      if (target) {
+        const dx = target.x - m.x, dy = target.y - m.y;
+        const dist = Math.hypot(dx, dy);
+        const step = spd * dt;
+        m.dist += step;
+        if (step >= dist) {
+          m.x = target.x; m.y = target.y; m.wp++;
+        } else {
+          m.x += (dx / dist) * step;
+          m.y += (dy / dist) * step;
+        }
+      } else {
+        // Reached the carrot!
+        m.removed = true;
+        carrotHp = Math.max(0, carrotHp - m.dmg);
+        carrotBounce = 1;
+        AudioFX.hurt();
+        addFloat(m.x, m.y - 16, `-${m.dmg}`, '#fb7185', true);
+        updateHUD();
+        if (carrotHp <= 0) {
+          finishLose();
+          return;
+        }
+      }
+    }
+    monsters = monsters.filter(m => !m.removed);
+
+    // Update towers
+    const focused = getFocusEntity();
+    for (const t of towers) {
+      const def = TOWER_DEFS[t.type];
+      const range = def.ranges[t.lv];
+      const dmg = def.dmgs[t.lv];
+      if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 28);
+      if (t.type === 'fan') t.spin += dt * 4.5;
+      t.cd -= dt;
+
+      // Choose target: prioritize player's focus target if in range, else furthest-along monster
+      let tgt = null;
+      if (focused && Math.hypot(focused.x - t.x, focused.y - t.y) <= range + (focused.r || 20)) {
+        tgt = focused;
+      } else {
+        let bestDist = -1;
+        for (const m of monsters) {
+          if (m.removed) continue;
+          if (Math.hypot(m.x - t.x, m.y - t.y) <= range + m.r) {
+            if (m.dist > bestDist) { bestDist = m.dist; tgt = m; }
+          }
+        }
+      }
+
+      if (tgt) {
+        t.angle = Math.atan2(tgt.y - t.y, tgt.x - t.x);
+        if (t.cd <= 0) {
+          t.cd = def.rates[t.lv];
+          t.recoil = 5;
+          AudioFX.shoot(t.type);
+
+          if (t.type === 'sun') {
+            rings.push({ x: t.x, y: t.y, r: 14, maxR: range, color: '#facc15', life: 0.30, maxLife: 0.30, thick: 7 });
+            for (const m of monsters) {
+              if (!m.removed && Math.hypot(m.x - t.x, m.y - t.y) <= range + m.r) damageMonster(m, dmg);
+            }
+            for (const p of props) {
+              if (!p.removed && Math.hypot(p.x - t.x, p.y - t.y) <= range + 20) damageProp(p, dmg);
+            }
+          } else if (t.type === 'frost') {
+            rings.push({ x: t.x, y: t.y, r: 10, maxR: range, color: '#38bdf8', life: 0.34, maxLife: 0.34, thick: 6 });
+            const slow = def.slows[t.lv];
+            for (const m of monsters) {
+              if (!m.removed && Math.hypot(m.x - t.x, m.y - t.y) <= range + m.r) damageMonster(m, dmg, slow);
+            }
+            for (const p of props) {
+              if (!p.removed && Math.hypot(p.x - t.x, p.y - t.y) <= range + 18) damageProp(p, dmg * 0.65);
+            }
+          } else if (t.type === 'fan') {
+            projectiles.push({
+              kind: 'fan', x: t.x, y: t.y,
+              vx: Math.cos(t.angle) * 320, vy: Math.sin(t.angle) * 320,
+              dmg, life: 0.85, rot: 0, hitIds: new Set()
+            });
+          } else if (t.type === 'rocket') {
+            projectiles.push({
+              kind: 'rocket', x: t.x, y: t.y,
+              vx: Math.cos(t.angle) * 290, vy: Math.sin(t.angle) * 290,
+              targetId: tgt.id, targetKind: tgt.kind ? 'prop' : 'monster',
+              dmg, splash: def.splash[t.lv], life: 2.2
+            });
+          } else {
+            // Bottle pea
+            projectiles.push({
+              kind: 'bottle', x: t.x + Math.cos(t.angle) * 18, y: t.y + Math.sin(t.angle) * 18,
+              vx: Math.cos(t.angle) * 440, vy: Math.sin(t.angle) * 440,
+              targetId: tgt.id, targetKind: tgt.kind ? 'prop' : 'monster',
+              dmg, life: 1.4
+            });
+          }
+        }
+      }
+    }
+
+    // Update projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      pr.life -= dt;
+      if (pr.life <= 0) { projectiles.splice(i, 1); continue; }
+
+      if (pr.kind === 'fan') {
+        pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.rot += dt * 16;
+        for (const m of monsters) {
+          if (!m.removed && !pr.hitIds.has(m.id) && Math.hypot(pr.x - m.x, pr.y - m.y) <= m.r + 14) {
+            pr.hitIds.add(m.id); damageMonster(m, pr.dmg);
+          }
+        }
+        for (const p of props) {
+          if (!p.removed && !pr.hitIds.has(p.id) && Math.hypot(pr.x - p.x, pr.y - p.y) <= 24) {
+            pr.hitIds.add(p.id); damageProp(p, pr.dmg);
+          }
+        }
+        if (pr.x < -30 || pr.x > W + 30 || pr.y < -30 || pr.y > H + 30) projectiles.splice(i, 1);
+        continue;
+      }
+
+      // Homing toward target if still alive
+      let tgt = pr.targetKind === 'prop'
+        ? props.find(p => p.id === pr.targetId && !p.removed)
+        : monsters.find(m => m.id === pr.targetId && !m.removed);
+      if (tgt) {
+        const dx = tgt.x - pr.x, dy = tgt.y - pr.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const spd = pr.kind === 'rocket' ? 310 : 450;
+        pr.vx = (dx / d) * spd; pr.vy = (dy / d) * spd;
+        if (d <= (tgt.r || 18) + 8) {
+          if (pr.kind === 'rocket') {
+            AudioFX.boom();
+            rings.push({ x: tgt.x, y: tgt.y, r: 8, maxR: pr.splash, color: '#fb7185', life: 0.28, maxLife: 0.28, thick: 7 });
+            spawnBurst(tgt.x, tgt.y, '#ff8a4c', 12);
+            for (const m of monsters) {
+              if (!m.removed && Math.hypot(m.x - tgt.x, m.y - tgt.y) <= pr.splash + m.r) damageMonster(m, pr.dmg);
+            }
+            for (const p of props) {
+              if (!p.removed && Math.hypot(p.x - tgt.x, p.y - tgt.y) <= pr.splash + 16) damageProp(p, pr.dmg * 0.85);
+            }
+          } else {
+            if (pr.targetKind === 'prop') damageProp(tgt, pr.dmg);
+            else damageMonster(tgt, pr.dmg);
+            spawnBurst(tgt.x, tgt.y, '#86efac', 3);
+          }
+          projectiles.splice(i, 1);
+          continue;
+        }
+      }
+      pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+      if (pr.kind === 'rocket' && Math.random() < 0.65) {
+        particles.push({ x: pr.x, y: pr.y, vx: 0, vy: 0, r: 4, color: 'rgba(255,255,255,0.7)', life: 0.22, maxLife: 0.22 });
+      }
+    }
+
+    props = props.filter(p => !p.removed);
+
+    // Show/hide early wave button
+    const waveBtn = document.getElementById('btn-next-wave');
+    waveBtn.classList.toggle('show', !waveActive && wave < curMap.waves && mode === 'playing');
+  }
+
+  function finishWin() {
+    mode = 'win';
+    AudioFX.win();
+    const medalLv = carrotHp >= 10 ? 3 : (carrotHp >= 7 ? 2 : 1);
+    progress.medals[curMap.id] = Math.max(progress.medals[curMap.id] || 0, medalLv);
+    saveProgress();
+    document.getElementById('win-medal').textContent = medalLv === 3 ? '🏆' : (medalLv === 2 ? '🥈' : '🥉');
+    document.getElementById('win-title').textContent = medalLv === 3 ? '金萝卜完美通关！' : (medalLv === 2 ? '银萝卜通关！' : '成功守住萝卜！');
+    document.getElementById('win-hp').textContent = `${carrotHp} / 10`;
+    document.getElementById('win-props').textContent = propsBroken + ' 个';
+    document.getElementById('win-coins').textContent = coins;
+    document.getElementById('btn-win-next').textContent = mapIdx + 1 < MAPS.length ? '下一关' : '重玩第 1 关';
+    document.getElementById('overlay-win').classList.add('show');
+  }
+
+  function finishLose() {
+    mode = 'lose';
+    AudioFX.lose();
+    document.getElementById('lose-sub').textContent = `坚持到了第 ${wave} / ${curMap.waves} 波，试试早点放冰冻星和太阳花吧！`;
+    document.getElementById('overlay-lose').classList.add('show');
+  }
+
+  // =========================================================================
+  // RENDERING
+  // =========================================================================
+  function render() {
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // 1. Checkerboard meadow / beach / autumn tiles
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? curMap.tileBg : curMap.tileAlt;
+        ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+      }
+    }
+
+    // 2. Winding paved road
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = curMap.roadEdge;
+    ctx.lineWidth = TILE - 4;
+    tracePath();
+    ctx.stroke();
+
+    ctx.strokeStyle = curMap.roadBg;
+    ctx.lineWidth = TILE - 12;
+    tracePath();
+    ctx.stroke();
+
+    // Animated directional dots along road
+    ctx.fillStyle = 'rgba(180, 140, 80, 0.35)';
+    for (let i = 0; i < pathPoints.length - 1; i++) {
+      const a = pathPoints[i], b = pathPoints[i + 1];
+      const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 36));
+      const shift = (gameTime * 0.9) % 1;
+      for (let s = 0; s < steps; s++) {
+        const t = (s + shift) / steps;
+        const x = a.x + (b.x - a.x) * t;
+        const y = a.y + (b.y - a.y) * t;
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Selected tile highlight
+    if (selectedTile) {
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.38)';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      ctx.fillRect(selectedTile.c * TILE + 2, selectedTile.r * TILE + 2, TILE - 4, TILE - 4);
+      ctx.strokeRect(selectedTile.c * TILE + 2, selectedTile.r * TILE + 2, TILE - 4, TILE - 4);
+      if (quickBuildType) {
+        const pos = tileCenter(selectedTile.c, selectedTile.r);
+        drawRange(pos.x, pos.y, TOWER_DEFS[quickBuildType].ranges[0], '#fde047');
+      }
+    }
+
+    // Selected tower range circle
+    if (selectedTower) {
+      drawRange(selectedTower.x, selectedTower.y, TOWER_DEFS[selectedTower.type].ranges[selectedTower.lv], '#38bdf8');
+    }
+
+    // 3. Spawn portal cave at start of path
+    const startP = pathPoints[0];
+    drawPortal(startP.x, startP.y);
+
+    // 4. Destructible obstacles / props
+    for (const p of props) drawProp(p);
+
+    // 5. Carrot at end of path
+    const endP = pathPoints[pathPoints.length - 1];
+    drawCarrot(endP.x, endP.y);
+
+    // 6. Towers
+    for (const t of towers) drawTower(t);
+
+    // 7. Monsters
+    monsters.sort((a, b) => a.y - b.y);
+    for (const m of monsters) drawMonster(m);
+
+    // 8. Focus target spinning crosshair!
+    const f = getFocusEntity();
+    if (f) {
+      ctx.save();
+      ctx.translate(f.x, f.y - (f.r || 18) - 10);
+      const pulse = 1 + Math.sin(gameTime * 10) * 0.14;
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 8); ctx.lineTo(-8, -4); ctx.lineTo(8, -4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 9. Projectiles, rings, particles, floats
+    for (const pr of projectiles) drawProjectile(pr);
+
+    for (const rg of rings) {
+      ctx.save();
+      ctx.strokeStyle = rg.color;
+      ctx.globalAlpha = Math.max(0, rg.life / rg.maxLife);
+      ctx.lineWidth = rg.thick * (rg.life / rg.maxLife);
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const pt of particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    for (const fl of floats) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (fl.life / fl.maxLife) * 1.3);
+      ctx.font = `900 ${fl.big ? 17 : 13}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(50,28,10,0.85)';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(fl.text, fl.x, fl.y);
+      ctx.fillStyle = fl.color;
+      ctx.fillText(fl.text, fl.x, fl.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function tracePath() {
+    ctx.beginPath();
+    pathPoints.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  }
+
+  function drawRange(x, y, r, color) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPortal(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#581c87';
+    ctx.strokeStyle = '#2e1065';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#a855f7';
+    ctx.beginPath(); ctx.arc(0, 0, 15 + Math.sin(gameTime * 6) * 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1e1b4b';
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCarrot(x, y) {
+    ctx.save();
+    const s = 1 + Math.sin(carrotBounce * Math.PI) * 0.25;
+    ctx.translate(x, y - 4);
+    ctx.scale(s, s);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 22, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Leafy green tuft
+    ctx.fillStyle = '#4ade80';
+    ctx.strokeStyle = '#166534';
+    ctx.lineWidth = 2;
+    for (const ang of [-0.45, 0, 0.45]) {
+      ctx.save();
+      ctx.translate(0, -14);
+      ctx.rotate(ang + Math.sin(gameTime * 3 + ang) * 0.06);
+      ctx.beginPath(); ctx.ellipse(0, -9, 6, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Plump orange body
+    const cg = ctx.createRadialGradient(-5, -4, 3, 0, 4, 22);
+    cg.addColorStop(0, '#ffba52');
+    cg.addColorStop(0.55, '#ff7b19');
+    cg.addColorStop(1, '#d9480f');
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = '#5c2606';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-16, -8);
+    ctx.quadraticCurveTo(0, -22, 16, -8);
+    ctx.quadraticCurveTo(18, 12, 0, 22);
+    ctx.quadraticCurveTo(-18, 12, -16, -8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Eyes
+    if (carrotBlink < 0) {
+      ctx.strokeStyle = '#2b1606'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-9, -1); ctx.lineTo(-3, -1);
+      ctx.moveTo(3, -1); ctx.lineTo(9, -1);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(-6, -1, 3.2, 0, Math.PI * 2);
+      ctx.arc(6, -1, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(-7, -2, 1.2, 0, Math.PI * 2);
+      ctx.arc(5, -2, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rosy cheeks
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(-10, 4, 4, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(10, 4, 4, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mouth reacts to HP
+    ctx.strokeStyle = '#5c2606'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (carrotHp >= 7) ctx.arc(0, 3, 4.5, 0.1, Math.PI - 0.1);
+    else if (carrotHp >= 4) { ctx.moveTo(-4, 6); ctx.lineTo(4, 6); }
+    else ctx.arc(0, 9, 4.5, Math.PI + 0.2, -0.2);
+    ctx.stroke();
+
+    // HP badge above carrot
+    ctx.restore();
+    ctx.fillStyle = carrotHp <= 3 ? '#ef4444' : '#ffffff';
+    ctx.strokeStyle = '#442815';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x - 16, y + 19, 32, 14, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = carrotHp <= 3 ? '#fff' : '#dc2626';
+    ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('♥' + carrotHp, x, y + 26.5);
+  }
+
+  function drawProp(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(0, 14, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    const glyph = {
+      bush: '🌳', tree: '🌲', flower: '🌼', crate: '📦', chest: '🧰',
+      pumpkin: '🎃', star: '⭐', shell: '🐚', palm: '🌴', umbrella: '⛱️',
+      crab: '🦀', maple: '🍁', mushroom: '🍄'
+    }[p.kind] || '📦';
+    ctx.font = '32px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, 0, 0);
+
+    if (p.hitFlash > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    if (p.hp < p.maxHp) {
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(p.x - 18, p.y - 24, 36, 5);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(p.x - 18, p.y - 24, 36 * Math.max(0, p.hp / p.maxHp), 5);
+    }
+  }
+
+  function drawTower(t) {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    const scale = 1 + t.lv * 0.1;
+
+    // Platform base
+    ctx.fillStyle = t.lv === 2 ? '#fef08a' : (t.lv === 1 ? '#e2e8f0' : '#f1f5f9');
+    ctx.strokeStyle = '#442815';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.roundRect(-22, -22, 44, 44, 12); ctx.fill(); ctx.stroke();
+
+    ctx.save();
+    ctx.scale(scale, scale);
+    if (t.type === 'bottle') {
+      ctx.rotate(t.angle);
+      ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(-4 - t.recoil, -7, 24, 14, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#86efac';
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (t.type === 'frost') {
+      ctx.rotate(gameTime * 0.8);
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath(); ctx.ellipse(0, -10, 4, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (t.type === 'fan') {
+      ctx.rotate(t.spin);
+      ctx.fillStyle = '#22d3ee'; ctx.strokeStyle = '#155e75'; ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath(); ctx.roundRect(2, -5, 14, 10, 4); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (t.type === 'sun') {
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        ctx.save(); ctx.rotate((i / 8) * Math.PI * 2 + gameTime * 0.5);
+        ctx.beginPath(); ctx.ellipse(0, -11, 4.5, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (t.type === 'rocket') {
+      ctx.rotate(t.angle);
+      ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#881337'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(-12 - t.recoil * 0.6, -9, 26, 18, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.moveTo(14 - t.recoil * 0.6, -6); ctx.lineTo(22 - t.recoil * 0.6, 0); ctx.lineTo(14 - t.recoil * 0.6, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Level stars badge
+    if (t.lv > 0) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('★'.repeat(t.lv), 0, 22);
+    }
+    ctx.restore();
+  }
+
+  function drawMonster(m) {
+    ctx.save();
+    const hopY = Math.abs(Math.sin(m.hop)) * (m.type === 'imp' ? 6 : 4);
+    ctx.translate(m.x, m.y - hopY);
+    const r = m.r;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath(); ctx.ellipse(0, r * 0.72 + hopY, r * 0.85, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Body
+    ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : (m.slowTimer > 0 ? '#7dd3fc' : m.color);
+    ctx.strokeStyle = m.dark;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Cute horns / ears
+    if (m.type === 'boss') {
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(-14, -r * 0.7); ctx.lineTo(-22, -r * 1.25); ctx.lineTo(-4, -r * 0.85);
+      ctx.moveTo(14, -r * 0.7); ctx.lineTo(22, -r * 1.25); ctx.lineTo(4, -r * 0.85);
+      ctx.fill(); ctx.stroke();
+    } else if (m.type === 'imp') {
+      ctx.beginPath();
+      ctx.ellipse(-6, -r * 0.9, 4, 8, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(6, -r * 0.9, 4, 8, 0.3, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Expressive eyes
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(-r * 0.32, -r * 0.1, r * 0.24, 0, Math.PI * 2);
+    ctx.arc(r * 0.32, -r * 0.1, r * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.arc(-r * 0.32, -r * 0.08, r * 0.11, 0, Math.PI * 2);
+    ctx.arc(r * 0.32, -r * 0.08, r * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // HP Bar
+    if (m.hp < m.maxHp || m.type === 'boss') {
+      const bw = Math.max(24, r * 1.85);
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.fillRect(m.x - bw * 0.5, m.y - r - 11, bw, 4.5);
+      ctx.fillStyle = m.type === 'boss' ? '#ef4444' : '#4ade80';
+      ctx.fillRect(m.x - bw * 0.5, m.y - r - 11, bw * Math.max(0, m.hp / m.maxHp), 4.5);
+    }
+  }
+
+  function drawProjectile(pr) {
+    ctx.save();
+    ctx.translate(pr.x, pr.y);
+    if (pr.kind === 'fan') {
+      ctx.rotate(pr.rot);
+      ctx.fillStyle = '#22d3ee'; ctx.strokeStyle = '#083344'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath(); ctx.roundRect(1, -3, 11, 6, 3); ctx.fill(); ctx.stroke();
+      }
+    } else if (pr.kind === 'rocket') {
+      ctx.rotate(Math.atan2(pr.vy, pr.vx));
+      ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#4c0519'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(-9, -4, 18, 8, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(-10, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#4ade80'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // UI & INPUT
+  // =========================================================================
+  function buildDock() {
+    const dock = document.getElementById('tower-dock');
+    dock.innerHTML = '';
+    for (const type of TOWER_LIST) {
+      const def = TOWER_DEFS[type];
+      const el = document.createElement('button');
+      el.className = 'dock-item' + (quickBuildType === type ? ' selected' : '') + (coins < def.costs[0] ? ' cant' : '');
+      el.innerHTML = `<span class="emoji">${def.emoji}</span><span>${def.name}</span><span class="cost">💰${def.costs[0]}</span>`;
+      el.addEventListener('click', () => {
+        AudioFX.unlock();
+        quickBuildType = quickBuildType === type ? null : type;
+        buildDock();
+        if (quickBuildType) showTip(`已选 ${def.name}：点击空地直接建造`, 2200);
+      });
+      dock.appendChild(el);
+    }
+  }
+
+  function buildMapsGrid() {
+    const grid = document.getElementById('maps-grid');
+    grid.innerHTML = '';
+    MAPS.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.className = 'map-tile' + (i === mapIdx ? ' sel' : '');
+      b.style.background = `linear-gradient(180deg, #fffdf0 0%, ${m.tileBg} 100%)`;
+      const med = progress.medals[m.id] || 0;
+      const badge = med === 3 ? '🏆 金萝卜' : med === 2 ? '🥈 银萝卜' : med === 1 ? '🥉 已通关' : '';
+      b.innerHTML = `<span class="m-ico">${m.emoji}</span><span class="m-name">${m.name}</span><span class="m-meta">${m.waves}波</span><span class="m-badge">${badge}</span>`;
+      b.addEventListener('click', () => {
+        AudioFX.unlock();
+        mapIdx = i;
+        buildMapsGrid();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-wave').textContent = `${Math.max(1, wave)}/${curMap.waves}`;
+    document.getElementById('hud-coins').textContent = coins;
+    document.getElementById('hud-hp').textContent = carrotHp;
+    document.getElementById('pause-map-name').textContent = curMap.name;
+    // Update dock affordability
+    const items = document.querySelectorAll('.dock-item');
+    TOWER_LIST.forEach((type, i) => {
+      if (items[i]) {
+        items[i].classList.toggle('cant', coins < TOWER_DEFS[type].costs[0]);
+        items[i].classList.toggle('selected', quickBuildType === type);
+      }
+    });
+  }
+
+  let tipTimeout = null;
+  function showTip(txt, ms = 3000) {
+    const el = document.getElementById('tip-pill');
+    el.textContent = txt;
+    el.classList.add('show');
+    if (tipTimeout) clearTimeout(tipTimeout);
+    tipTimeout = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function hideOverlays() {
+    for (const id of ['overlay-start', 'overlay-pause', 'overlay-win', 'overlay-lose']) {
+      document.getElementById(id).classList.remove('show');
+    }
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = boardWrap.getBoundingClientRect();
+    displayScale = Math.max(0.4, Math.min((rect.width - 12) / W, (rect.height - 12) / H));
+    const cssW = Math.round(W * displayScale);
+    const cssH = Math.round(H * displayScale);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    boardFrame.style.width = (cssW + 10) + 'px';
+    boardFrame.style.height = (cssH + 10) + 'px';
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    AudioFX.unlock();
+    if (mode !== 'playing') return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * W;
+    const y = ((e.clientY - rect.top) / rect.height) * H;
+    const c = Math.floor(x / TILE);
+    const r = Math.floor(y / TILE);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+
+    // 1. Check monster tap -> Focus target!
+    for (const m of monsters) {
+      if (!m.removed && Math.hypot(x - m.x, y - m.y) <= m.r + 14) {
+        if (focusTarget && focusTarget.kind === 'monster' && focusTarget.id === m.id) focusTarget = null;
+        else focusTarget = { kind: 'monster', id: m.id };
+        hidePopover(); selectedTile = null; selectedTower = null;
+        return;
+      }
+    }
+
+    // 2. Check carrot tap -> cute giggle!
+    const endP = pathPoints[pathPoints.length - 1];
+    if (Math.hypot(x - endP.x, y - endP.y) <= 28) {
+      carrotBounce = 1;
+      AudioFX.carrotGiggle();
+      hidePopover(); selectedTile = null; selectedTower = null;
+      return;
+    }
+
+    // 3. Check existing tower -> Upgrade / Sell popover!
+    const existing = getTowerAt(c, r);
+    if (existing) {
+      if (selectedTower && selectedTower.id === existing.id) { selectedTower = null; hidePopover(); }
+      else showTowerPopover(existing);
+      return;
+    }
+
+    // 4. Check obstacle prop -> Focus target to clear it for gold!
+    const prop = getPropAt(c, r);
+    if (prop) {
+      if (focusTarget && focusTarget.kind === 'prop' && focusTarget.id === prop.id) focusTarget = null;
+      else focusTarget = { kind: 'prop', id: prop.id };
+      hidePopover(); selectedTile = null; selectedTower = null;
+      return;
+    }
+
+    // 5. Road tile -> clear selection
+    if (pathTiles.has(tileKey(c, r))) {
+      selectedTile = null; selectedTower = null; focusTarget = null;
+      hidePopover();
+      return;
+    }
+
+    // 6. Empty buildable tile!
+    if (quickBuildType && coins >= TOWER_DEFS[quickBuildType].costs[0]) {
+      buildTower(c, r, quickBuildType);
+    } else if (selectedTile && selectedTile.c === c && selectedTile.r === r) {
+      selectedTile = null; hidePopover();
+    } else {
+      showBuildPopover(c, r);
+    }
+  });
+
+  // Buttons
+  document.getElementById('btn-start').addEventListener('click', () => { AudioFX.unlock(); loadMap(mapIdx, true); });
+  document.getElementById('btn-next-wave').addEventListener('click', () => { AudioFX.unlock(); startNextWave(true); });
+  document.getElementById('btn-speed').addEventListener('click', () => {
+    speedMult = speedMult === 1 ? 2 : 1;
+    const b = document.getElementById('btn-speed');
+    b.textContent = speedMult + '×';
+    b.classList.toggle('fast', speedMult === 2);
+  });
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    AudioFX.unlock();
+    const m = AudioFX.toggle();
+    document.getElementById('ico-on').style.display = m ? 'none' : 'block';
+    document.getElementById('ico-off').style.display = m ? 'block' : 'none';
+  });
+  document.getElementById('btn-pause').addEventListener('click', () => {
+    if (mode === 'playing') {
+      mode = 'paused';
+      document.getElementById('overlay-pause').classList.add('show');
+    } else if (mode === 'paused') {
+      mode = 'playing';
+      lastFrame = performance.now();
+      document.getElementById('overlay-pause').classList.remove('show');
+    }
+    const paused = mode === 'paused';
+    document.getElementById('ico-pause').style.display = paused ? 'none' : 'block';
+    document.getElementById('ico-play').style.display = paused ? 'block' : 'none';
+  });
+  document.getElementById('btn-resume').addEventListener('click', () => document.getElementById('btn-pause').click());
+  document.getElementById('btn-restart').addEventListener('click', () => loadMap(mapIdx, true));
+  document.getElementById('btn-win-retry').addEventListener('click', () => loadMap(mapIdx, true));
+  document.getElementById('btn-lose-retry').addEventListener('click', () => loadMap(mapIdx, true));
+  document.getElementById('btn-win-next').addEventListener('click', () => loadMap(mapIdx + 1, true));
+
+  function openMaps() {
+    hideOverlays();
+    buildMapsGrid();
+    mode = 'start';
+    document.getElementById('overlay-start').classList.add('show');
+  }
+  document.getElementById('btn-maps').addEventListener('click', openMaps);
+  document.getElementById('btn-pause-maps').addEventListener('click', openMaps);
+  document.getElementById('btn-win-maps').addEventListener('click', openMaps);
+  document.getElementById('btn-lose-maps').addEventListener('click', openMaps);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && mode === 'playing') document.getElementById('btn-pause').click();
+  });
+  window.addEventListener('resize', resize);
+
+  // Boot!
+  let lastFrame = 0;
+  function loop(now) {
+    if (!lastFrame) lastFrame = now;
+    const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  loadMap(0, false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
