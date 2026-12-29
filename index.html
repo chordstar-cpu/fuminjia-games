@@ -756,7 +756,7 @@
     <h1>付敏嘉小游戏乐园</h1>
     <p class="hero-sub">点开即玩 · 手机电脑双适配 · 持续上新中</p>
     <div class="hero-meta">
-      <span class="stat-pill">已收录 <strong id="stat-total">9</strong> 款</span>
+      <span class="stat-pill">已收录 <strong id="stat-total">10</strong> 款</span>
       <span class="stat-pill">置顶 <strong id="stat-pin">0</strong> 款</span>
       <span class="stat-pill">收藏 <strong id="stat-fav">0</strong> 款</span>
       <button class="upload-cta" id="btn-open-add">＋ 上传 / 添加游戏</button>
@@ -1026,6 +1026,18 @@
       cover: 'brick-breaker',
       accent: '#ec4899',
       gradient: 'linear-gradient(135deg, #091026 0%, #3b0764 55%, #0284c7 100%)',
+      isNew: true
+    },
+    {
+      id: 'bubble-shooter',
+      title: '泡泡龙',
+      subtitle: '10 大关卡 · 反弹瞄准 · 悬空整串掉落',
+      url: 'games/bubble-shooter.html',
+      category: '益智',
+      tags: ['消除', '彩虹泡', '炸弹泡'],
+      cover: 'bubble-shooter',
+      accent: '#ff5e84',
+      gradient: 'linear-gradient(135deg, #9be2ff 0%, #e0f6ff 50%, #f8e8ff 100%)',
       isNew: true
     }
   ];
@@ -1400,6 +1412,41 @@
         <!-- Neon paddle -->
         <rect x="108" y="182" width="104" height="16" rx="8" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
         <rect x="122" y="186" width="76" height="4" rx="2" fill="#e0f2fe" opacity="0.7"/>
+      </svg>`,
+    'bubble-shooter': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bs-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9be2ff"/>
+            <stop offset="60%" stop-color="#eef9ff"/>
+            <stop offset="100%" stop-color="#ffeef7"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#bs-bg)"/>
+        <!-- Bright staggered pearl bubbles -->
+        <g stroke="#fff" stroke-width="2.5">
+          <circle cx="72" cy="40" r="22" fill="#ff7aa0"/><circle cx="118" cy="40" r="22" fill="#ffb357"/>
+          <circle cx="164" cy="40" r="22" fill="#ffe863"/><circle cx="210" cy="40" r="22" fill="#63ebb4"/>
+          <circle cx="256" cy="40" r="22" fill="#72d4ff"/>
+          <circle cx="95" cy="78" r="22" fill="#cfa0ff"/><circle cx="141" cy="78" r="22" fill="#ffe863"/>
+          <circle cx="187" cy="78" r="22" fill="#ff7aa0"/><circle cx="233" cy="78" r="22" fill="#63ebb4"/>
+          <circle cx="164" cy="116" r="22" fill="#72d4ff"/>
+        </g>
+        <!-- Gloss dots -->
+        <g fill="#fff" opacity="0.7">
+          <ellipse cx="64" cy="31" rx="6" ry="3.5" transform="rotate(-30 64 31)"/>
+          <ellipse cx="110" cy="31" rx="6" ry="3.5" transform="rotate(-30 110 31)"/>
+          <ellipse cx="156" cy="31" rx="6" ry="3.5" transform="rotate(-30 156 31)"/>
+          <ellipse cx="202" cy="31" rx="6" ry="3.5" transform="rotate(-30 202 31)"/>
+          <ellipse cx="248" cy="31" rx="6" ry="3.5" transform="rotate(-30 248 31)"/>
+        </g>
+        <!-- Aim dotted arc -->
+        <circle cx="160" cy="164" r="4" fill="#ff477e" opacity="0.7"/>
+        <circle cx="162" cy="146" r="4" fill="#ff477e" opacity="0.5"/>
+        <!-- Cannon & next bubble -->
+        <circle cx="160" cy="194" r="22" fill="#ff7aa0" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="152" cy="186" rx="6" ry="3.5" fill="#fff" opacity="0.75" transform="rotate(-30 152 186)"/>
+        <circle cx="112" cy="198" r="13" fill="#ffe863" stroke="#fff" stroke-width="2.5"/>
       </svg>`
   };
 
