@@ -50,5 +50,18 @@
     "gradient": "linear-gradient(135deg, #4ade80 0%, #86efac 52%, #fef08a 100%)",
     "addedAt": "2026-12-29",
     "isNew": true
+  },
+  {
+    "id": "tom-run",
+    "title": "汤姆猫跑酷",
+    "subtitle": "3D 透视三道 · 追赶浣熊 · 磁铁护盾喷射",
+    "url": "games/tom-run.html",
+    "category": "动作",
+    "tags": ["跑酷", "道具", "强化"],
+    "cover": "tom-run",
+    "accent": "#0ea5e9",
+    "gradient": "linear-gradient(135deg, #0ea5e9 0%, #7dd3fc 52%, #fde047 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
   }
 ]
