@@ -76,5 +76,18 @@
     "gradient": "linear-gradient(135deg, #0f172a 0%, #064e3b 55%, #10b981 100%)",
     "addedAt": "2026-12-29",
     "isNew": true
+  },
+  {
+    "id": "match3",
+    "title": "开心消消乐",
+    "subtitle": "10 大闯关 · 特效连锁 · 破冰收集",
+    "url": "games/match3.html",
+    "category": "益智",
+    "tags": ["三消", "特效", "闯关"],
+    "cover": "match3",
+    "accent": "#ec4899",
+    "gradient": "linear-gradient(135deg, #ffd6e0 0%, #ffe8c8 50%, #d4f1f9 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
   }
 ]
