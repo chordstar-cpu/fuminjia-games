@@ -89,5 +89,18 @@
     "gradient": "linear-gradient(135deg, #ffd6e0 0%, #ffe8c8 50%, #d4f1f9 100%)",
     "addedAt": "2026-12-29",
     "isNew": true
+  },
+  {
+    "id": "sanguosha",
+    "title": "三国杀标准版",
+    "subtitle": "5人身份/1v1 · 15 位名将 · 经典锦囊装备",
+    "url": "games/sanguosha.html",
+    "category": "卡牌",
+    "tags": ["策略", "身份局", "单机AI"],
+    "cover": "sanguosha",
+    "accent": "#d97706",
+    "gradient": "linear-gradient(135deg, #1f4a3b 0%, #122d24 55%, #b45309 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
   }
 ]
