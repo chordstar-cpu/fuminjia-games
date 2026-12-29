@@ -919,10 +919,20 @@
 
   function render() {
     ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.scale(dpr, dpr);
     const sx = shake > 0 ? (Math.random() - 0.5) * 2 * shake : 0;
     const sy = shake > 0 ? (Math.random() - 0.5) * 2 * shake : 0;
     ctx.translate(sx, sy);
+
+    // Opaque sky background (fixes ghosting/afterimages on mobile and desktop)
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#dff5ff');
+    bg.addColorStop(0.55, '#f5faff');
+    bg.addColorStop(1, '#fff5fa');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-24, -24, W + 48, H + 48);
 
     // Side tube walls
     ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
