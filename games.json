@@ -128,5 +128,18 @@
     "gradient": "linear-gradient(135deg, #9be2ff 0%, #e0f6ff 50%, #f8e8ff 100%)",
     "addedAt": "2026-12-29",
     "isNew": true
+  },
+  {
+    "id": "doudizhu",
+    "title": "欢乐斗地主",
+    "subtitle": "经典 54 张 · 叫/抢地主 · 王炸炸弹春天",
+    "url": "games/doudizhu.html",
+    "category": "卡牌",
+    "tags": ["扑克", "滑牌多选", "合作AI"],
+    "cover": "doudizhu",
+    "accent": "#16a34a",
+    "gradient": "linear-gradient(135deg, #23a27a 0%, #127056 58%, #f59e0b 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
   }
 ]
