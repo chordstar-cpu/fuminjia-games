@@ -115,5 +115,18 @@
     "gradient": "linear-gradient(135deg, #091026 0%, #3b0764 55%, #0284c7 100%)",
     "addedAt": "2026-12-29",
     "isNew": true
+  },
+  {
+    "id": "bubble-shooter",
+    "title": "泡泡龙",
+    "subtitle": "10 大关卡 · 反弹瞄准 · 悬空整串掉落",
+    "url": "games/bubble-shooter.html",
+    "category": "益智",
+    "tags": ["消除", "彩虹泡", "炸弹泡"],
+    "cover": "bubble-shooter",
+    "accent": "#ff5e84",
+    "gradient": "linear-gradient(135deg, #9be2ff 0%, #e0f6ff 50%, #f8e8ff 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
   }
 ]
