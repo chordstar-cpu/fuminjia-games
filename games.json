@@ -1,0 +1,54 @@
+[
+  {
+    "id": "angry-birds",
+    "title": "愤怒的小鸟",
+    "subtitle": "物理弹射 · 8 大关卡 · 5 种技能小鸟",
+    "url": "games/angry-birds.html",
+    "category": "射击",
+    "tags": ["物理", "关卡", "横竖屏"],
+    "cover": "angry-birds",
+    "accent": "#ef4444",
+    "gradient": "linear-gradient(135deg, #38bdf8 0%, #7dd3fc 52%, #86efac 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": false
+  },
+  {
+    "id": "tetris",
+    "title": "俄罗斯方块",
+    "subtitle": "现代 SRS 踢墙 · T-Spin · 手势与按键",
+    "url": "games/tetris.html",
+    "category": "益智",
+    "tags": ["经典", "连击", "单手"],
+    "cover": "tetris",
+    "accent": "#8b5cf6",
+    "gradient": "linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": false
+  },
+  {
+    "id": "zombie-cannon",
+    "title": "向僵尸开炮",
+    "subtitle": "竖屏割草 · 12 种肉鸽技能 · 轨道轰炸",
+    "url": "games/zombie-cannon.html",
+    "category": "射击",
+    "tags": ["肉鸽", "Boss", "爽感"],
+    "cover": "zombie-cannon",
+    "accent": "#f97316",
+    "gradient": "linear-gradient(135deg, #1f2937 0%, #431407 58%, #9a3412 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
+  },
+  {
+    "id": "carrot-defense",
+    "title": "保卫萝卜",
+    "subtitle": "可爱塔防 · 3 张地图 · 集火清障碍",
+    "url": "games/carrot-defense.html",
+    "category": "塔防",
+    "tags": ["卡通", "策略", "金萝卜"],
+    "cover": "carrot-defense",
+    "accent": "#f59e0b",
+    "gradient": "linear-gradient(135deg, #4ade80 0%, #86efac 52%, #fef08a 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
+  }
+]
