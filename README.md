@@ -5,12 +5,13 @@
 ## 在线游玩
 https://chordstar-cpu.github.io/fuminjia-games/
 
-## 目前已收录（5 款）
+## 目前已收录（6 款）
 1. **愤怒的小鸟**（`games/angry-birds.html`）— 物理弹射、8 大关卡、5 种技能小鸟
 2. **俄罗斯方块**（`games/tetris.html`）— 现代 SRS 踢墙、T-Spin、手机手势与按键
 3. **向僵尸开炮**（`games/zombie-cannon.html`）— 竖屏割草、12 种肉鸽技能、轨道轰炸
 4. **保卫萝卜**（`games/carrot-defense.html`）— 可爱塔防、3 张主题地图、集火清障碍
 5. **汤姆猫跑酷**（`games/tom-run.html`）— 3D 透视三道、追赶浣熊、磁铁护盾喷射与强化商店
+6. **贪吃蛇大战**（`games/snake-battle.html`）— 20 条 AI 混战、虚拟摇杆加速、皮肤与无尽/限时双模式
 
 ## 以后如何永久添加新游戏（只需 3 步）
 1. 把新做好的单文件 `.html` 游戏上传到仓库的 `games/` 目录（例如 `games/snake.html`）
