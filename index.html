@@ -317,6 +317,12 @@
   }
   .badge-corner.new { background: linear-gradient(90deg, #ff5e62, #ff9966); }
   .badge-corner.local { background: linear-gradient(90deg, #0ca678, #38d9a9); }
+  .badge-corner.pin { background: linear-gradient(90deg, #f59e0b, #fb923c); }
+
+  .game-card.pinned {
+    border-color: #fbbf24;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.24);
+  }
 
   .card-actions {
     position: absolute;
@@ -345,6 +351,10 @@
   }
   .mini-act:active { transform: scale(0.86); }
   .mini-act.fav { color: #ff4d6d; }
+  .mini-act.pin-on {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #451a03;
+  }
   .mini-act.del { color: #e03131; font-size: 13px; }
 
   .card-body {
@@ -746,7 +756,8 @@
     <h1>付敏嘉小游戏乐园</h1>
     <p class="hero-sub">点开即玩 · 手机电脑双适配 · 持续上新中</p>
     <div class="hero-meta">
-      <span class="stat-pill">已收录 <strong id="stat-total">8</strong> 款</span>
+      <span class="stat-pill">已收录 <strong id="stat-total">9</strong> 款</span>
+      <span class="stat-pill">置顶 <strong id="stat-pin">0</strong> 款</span>
       <span class="stat-pill">收藏 <strong id="stat-fav">0</strong> 款</span>
       <button class="upload-cta" id="btn-open-add">＋ 上传 / 添加游戏</button>
     </div>
@@ -902,6 +913,7 @@
   'use strict';
 
   const LS_FAVS = 'fmj_arcade_favs_v1';
+  const LS_PINS = 'fmj_arcade_pins_v1';
   const LS_LOCAL = 'fmj_arcade_local_games_v1';
   const LS_RECENT = 'fmj_arcade_recent_v1';
   const MAX_LOCAL_FILE_BYTES = 2 * 1024 * 1024; // 2MB safety cap for localStorage
@@ -1002,6 +1014,18 @@
       cover: 'sanguosha',
       accent: '#d97706',
       gradient: 'linear-gradient(135deg, #1f4a3b 0%, #122d24 55%, #b45309 100%)',
+      isNew: true
+    },
+    {
+      id: 'brick-breaker',
+      title: '弹球打砖块',
+      subtitle: '10 大霓虹关 · 爆炸连锁 · 多球激光火球',
+      url: 'games/brick-breaker.html',
+      category: '休闲',
+      tags: ['弹球', '关卡', '爽感'],
+      cover: 'brick-breaker',
+      accent: '#ec4899',
+      gradient: 'linear-gradient(135deg, #091026 0%, #3b0764 55%, #0284c7 100%)',
       isNew: true
     }
   ];
@@ -1341,6 +1365,41 @@
         <circle cx="268" cy="48" r="15" fill="#ef4444" stroke="#fde68a" stroke-width="2"/><text x="268" y="53" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">蜀</text>
         <circle cx="52" cy="172" r="15" fill="#10b981" stroke="#fde68a" stroke-width="2"/><text x="52" y="177" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">吴</text>
         <circle cx="268" cy="172" r="15" fill="#64748b" stroke="#fde68a" stroke-width="2"/><text x="268" y="177" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">群</text>
+      </svg>`,
+    'brick-breaker': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bb-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#091026"/>
+            <stop offset="100%" stop-color="#17153b"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#bb-bg)"/>
+        <!-- Neon brick rows -->
+        <g stroke="#fff" stroke-opacity="0.35" stroke-width="1.4">
+          <rect x="28" y="26" width="50" height="20" rx="5" fill="#f43f5e"/>
+          <rect x="82" y="26" width="50" height="20" rx="5" fill="#f97316"/>
+          <rect x="136" y="26" width="50" height="20" rx="5" fill="#facc15"/>
+          <rect x="190" y="26" width="50" height="20" rx="5" fill="#4ade80"/>
+          <rect x="244" y="26" width="50" height="20" rx="5" fill="#22d3ee"/>
+
+          <rect x="54" y="52" width="50" height="20" rx="5" fill="#a855f7"/>
+          <rect x="108" y="52" width="50" height="20" rx="5" fill="#3b82f6"/>
+          <rect x="162" y="52" width="50" height="20" rx="5" fill="#f97316"/>
+          <rect x="216" y="52" width="50" height="20" rx="5" fill="#ec4899"/>
+
+          <rect x="82" y="78" width="50" height="20" rx="5" fill="#22d3ee"/>
+          <rect x="136" y="78" width="50" height="20" rx="5" fill="#fde047"/>
+          <rect x="190" y="78" width="50" height="20" rx="5" fill="#4ade80"/>
+        </g>
+        <!-- Bouncing balls + trails -->
+        <line x1="176" y1="184" x2="112" y2="116" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+        <circle cx="112" cy="116" r="10" fill="#fff"/>
+        <circle cx="218" cy="134" r="9" fill="#fde047"/>
+        <circle cx="218" cy="134" r="16" fill="#f97316" opacity="0.28"/>
+        <!-- Neon paddle -->
+        <rect x="108" y="182" width="104" height="16" rx="8" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
+        <rect x="122" y="186" width="76" height="4" rx="2" fill="#e0f2fe" opacity="0.7"/>
       </svg>`
   };
 
@@ -1350,6 +1409,7 @@
   let remoteGames = DEFAULT_GAMES.slice();
   let localGames = [];
   let favs = new Set();
+  let pins = []; // ordered array of pinned game IDs (newest pinned first!)
   let recent = {};
   let activeCategory = '全部';
   let searchQuery = '';
@@ -1358,11 +1418,13 @@
 
   function loadStorage() {
     try { favs = new Set(JSON.parse(localStorage.getItem(LS_FAVS) || '[]')); } catch (e) {}
+    try { pins = JSON.parse(localStorage.getItem(LS_PINS) || '[]'); if (!Array.isArray(pins)) pins = []; } catch (e) { pins = []; }
     try { localGames = JSON.parse(localStorage.getItem(LS_LOCAL) || '[]'); if (!Array.isArray(localGames)) localGames = []; } catch (e) { localGames = []; }
     try { recent = JSON.parse(localStorage.getItem(LS_RECENT) || '{}') || {}; } catch (e) {}
   }
 
   function saveFavs() { try { localStorage.setItem(LS_FAVS, JSON.stringify([...favs])); } catch (e) {} }
+  function savePins() { try { localStorage.setItem(LS_PINS, JSON.stringify(pins)); } catch (e) {} }
   function saveLocal() { try { localStorage.setItem(LS_LOCAL, JSON.stringify(localGames)); } catch (e) { return false; } return true; }
   function saveRecent() { try { localStorage.setItem(LS_RECENT, JSON.stringify(recent)); } catch (e) {} }
 
@@ -1445,7 +1507,18 @@
       return true;
     });
 
+    // Sort pinned games to the very top (newest pinned first!)
+    filtered.sort((a, b) => {
+      const ia = pins.indexOf(a.id);
+      const ib = pins.indexOf(b.id);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return 0;
+    });
+
     document.getElementById('stat-total').textContent = all.length;
+    document.getElementById('stat-pin').textContent = pins.filter(id => all.some(g => g.id === id)).length;
     document.getElementById('stat-fav').textContent = favs.size;
 
     const grid = document.getElementById('games-grid');
@@ -1461,8 +1534,9 @@
     } else {
       for (const g of filtered) {
         const isFav = favs.has(g.id);
+        const isPin = pins.includes(g.id);
         const card = document.createElement('a');
-        card.className = 'game-card';
+        card.className = 'game-card' + (isPin ? ' pinned' : '');
         const isInlineHtml = g.isLocal && !!g.htmlContent;
         card.href = isInlineHtml ? '#' : safeUrl(g.url);
 
@@ -1472,9 +1546,11 @@
           ? COVERS[g.cover]
           : `<span class="cover-emoji">${esc(g.emoji || '🎮')}</span>`;
 
-        const badge = g.isLocal
-          ? '<span class="badge-corner local">本地</span>'
-          : (g.isNew ? '<span class="badge-corner new">上新</span>' : (g.category ? `<span class="badge-corner">${esc(g.category)}</span>` : ''));
+        const badge = isPin
+          ? '<span class="badge-corner pin">📌 置顶</span>'
+          : (g.isLocal
+            ? '<span class="badge-corner local">本地</span>'
+            : (g.isNew ? '<span class="badge-corner new">上新</span>' : (g.category ? `<span class="badge-corner">${esc(g.category)}</span>` : '')));
 
         const tagsHtml = (g.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
         const played = recent[g.id] ? '上次玩过' : (g.category || '即点即玩');
@@ -1484,6 +1560,7 @@
             ${coverHtml}
             ${badge}
             <div class="card-actions">
+              <button type="button" class="mini-act ${isPin ? 'pin-on' : ''}" data-pin="${esc(g.id)}" title="${isPin ? '取消置顶' : '置顶'}">📌</button>
               <button type="button" class="mini-act ${isFav ? 'fav' : ''}" data-fav="${esc(g.id)}" title="收藏">${isFav ? '♥' : '♡'}</button>
               ${g.isLocal ? `<button type="button" class="mini-act del" data-del="${esc(g.id)}" title="删除">✕</button>` : ''}
             </div>
@@ -1501,6 +1578,21 @@
           </div>`;
 
         card.addEventListener('click', (e) => {
+          const pinBtn = e.target.closest('[data-pin]');
+          if (pinBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (pins.includes(g.id)) {
+              pins = pins.filter(x => x !== g.id);
+              showToast('已取消置顶');
+            } else {
+              pins = [g.id, ...pins.filter(x => x !== g.id)];
+              showToast(`已置顶「${g.title}」📌`);
+            }
+            savePins();
+            renderAll();
+            return;
+          }
           const favBtn = e.target.closest('[data-fav]');
           if (favBtn) {
             e.preventDefault();
@@ -1517,8 +1609,10 @@
             e.stopPropagation();
             localGames = localGames.filter(x => x.id !== g.id);
             favs.delete(g.id);
+            pins = pins.filter(x => x !== g.id);
             saveLocal();
             saveFavs();
+            savePins();
             showToast('已移除本地游戏');
             renderAll();
             return;
