@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#fff6e6" />
+<title>付敏嘉小游戏乐园</title>
+<style>
+  :root {
+    --bg-1: #fff6e5;
+    --bg-2: #e7f6ff;
+    --bg-3: #f3ecff;
+    --ink: #2b2340;
+    --ink-soft: #645a7d;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --line: rgba(43, 35, 64, 0.10);
+    --brand-1: #ff6b6b;
+    --brand-2: #ffa94d;
+    --brand-3: #5c7cfa;
+    --brand-4: #38d9a9;
+    --shadow-sm: 0 6px 18px rgba(43, 35, 64, 0.08);
+    --shadow-md: 0 14px 32px rgba(43, 35, 64, 0.13);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    min-height: 100dvh;
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(255, 204, 128, 0.42), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(125, 211, 252, 0.44), transparent 38%),
+      radial-gradient(circle at 75% 88%, rgba(216, 180, 254, 0.36), transparent 40%),
+      radial-gradient(circle at 15% 85%, rgba(134, 239, 172, 0.30), transparent 36%),
+      linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+    overflow-x: hidden;
+  }
+
+  /* Subtle floating decor */
+  .bg-deco {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.28;
+    animation: drift 16s ease-in-out infinite;
+  }
+  .bubble.b1 { width: 120px; height: 120px; background: #ffd43b; top: -30px; left: 8%; }
+  .bubble.b2 { width: 88px; height: 88px; background: #74c0fc; top: 24%; right: -20px; animation-delay: -5s; }
+  .bubble.b3 { width: 140px; height: 140px; background: #ff8787; bottom: -40px; left: -30px; animation-delay: -9s; }
+  .bubble.b4 { width: 70px; height: 70px; background: #63e6be; bottom: 18%; right: 10%; animation-delay: -3s; }
+
+  @keyframes drift {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-18px) scale(1.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble { animation: none; }
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding:
+      calc(16px + var(--safe-top))
+      calc(14px + var(--safe-right))
+      calc(28px + var(--safe-bottom))
+      calc(14px + var(--safe-left));
+  }
+
+  /* Header */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .logo-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ff7a59 0%, #ffb703 55%, #ff4d6d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(255, 107, 74, 0.34), inset 0 3px 0 rgba(255,255,255,0.45);
+    border: 3px solid #fff;
+  }
+  .logo-badge svg { width: 34px; height: 34px; fill: #fff; }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(25px, 6vw, 38px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #ff5e62 0%, #ff9966 42%, #5c7cfa 82%, #0ca678 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.15;
+  }
+
+  .hero-sub {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .stat-pill {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    box-shadow: 0 2px 8px rgba(43, 35, 64, 0.05);
+  }
+  .stat-pill strong { color: var(--ink); }
+
+  .upload-cta {
+    border: none;
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ff7a59, #ff4d6d);
+    box-shadow: 0 4px 12px rgba(255, 77, 109, 0.30);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.08s ease, filter 0.12s ease;
+  }
+  .upload-cta:hover { filter: brightness(1.06); }
+  .upload-cta:active { transform: scale(0.95); }
+
+  /* Toolbar: Filter chips + Search */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    border: 1.5px solid rgba(43, 35, 64, 0.12);
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(43, 35, 64, 0.2);
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 140px;
+    max-width: 240px;
+  }
+  .search-box input {
+    width: 100%;
+    border: 1.5px solid rgba(43, 35, 64, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 6px 12px 6px 32px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-box input:focus {
+    border-color: #5c7cfa;
+    box-shadow: 0 0 0 3px rgba(92, 124, 250, 0.16);
+  }
+  .search-box svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    fill: var(--ink-soft);
+    pointer-events: none;
+  }
+
+  /* Games Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 920px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding-top: calc(12px + var(--safe-top)); }
+    .hero { margin-bottom: 10px; gap: 6px; }
+    .logo-badge { width: 48px; height: 48px; border-radius: 16px; }
+    .logo-badge svg { width: 28px; height: 28px; }
+    .hero-sub { font-size: 12px; }
+    .toolbar { margin-bottom: 10px; gap: 8px; }
+    .search-box { max-width: none; width: 100%; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  }
+
+  /* Game Card */
+  .game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border-radius: 22px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.16s cubic-bezier(0.22, 1.32, 0.45, 1), box-shadow 0.16s ease;
+    cursor: pointer;
+  }
+  .game-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+  }
+  .game-card:active {
+    transform: scale(0.97);
+  }
+
+  .cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cover svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .cover-emoji {
+    font-size: clamp(46px, 9vw, 64px);
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
+  }
+
+  .badge-corner {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(20, 16, 32, 0.62);
+    backdrop-filter: blur(4px);
+    letter-spacing: 0.4px;
+  }
+  .badge-corner.new { background: linear-gradient(90deg, #ff5e62, #ff9966); }
+  .badge-corner.local { background: linear-gradient(90deg, #0ca678, #38d9a9); }
+
+  .card-actions {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    display: flex;
+    gap: 4px;
+    z-index: 3;
+  }
+
+  .mini-act {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.88);
+    color: #645a7d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    padding: 0;
+    font-size: 14px;
+    transition: transform 0.1s ease;
+  }
+  .mini-act:active { transform: scale(0.86); }
+  .mini-act.fav { color: #ff4d6d; }
+  .mini-act.del { color: #e03131; font-size: 13px; }
+
+  .card-body {
+    padding: 11px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .card-sub {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    line-height: 1.38;
+    flex: 1;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(43, 35, 64, 0.06);
+    color: var(--ink-soft);
+  }
+
+  .play-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(43, 35, 64, 0.09);
+  }
+  .play-hint {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .play-pill {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #fff;
+    padding: 4px 11px;
+    border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+
+  @media (max-width: 520px) {
+    .game-card { border-radius: 18px; }
+    .cover { aspect-ratio: 4 / 2.75; }
+    .card-body { padding: 8px 9px 10px; gap: 3px; }
+    .card-title { font-size: 14px; }
+    .card-sub { font-size: 10.5px; }
+    .play-hint { display: none; }
+    .play-row { justify-content: flex-end; margin-top: 4px; padding-top: 5px; }
+    .play-pill { width: 100%; text-align: center; padding: 5px 8px; }
+    .tags { display: none; }
+  }
+
+  /* Add New Game dashed card */
+  .add-card {
+    border: 2.5px dashed rgba(43, 35, 64, 0.22);
+    background: rgba(255, 255, 255, 0.56);
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    padding: 20px 14px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    min-height: 200px;
+    transition: all 0.16s ease;
+  }
+  .add-card:hover {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: #ff6b6b;
+    color: var(--ink);
+    transform: translateY(-3px);
+  }
+  .add-plus {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffe3e3, #fff3bf);
+    color: #ff5e62;
+    font-size: 28px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .add-card strong { font-size: 14px; color: var(--ink); }
+  .add-card span { font-size: 11px; line-height: 1.4; }
+  @media (max-width: 520px) {
+    .add-card { min-height: 132px; grid-column: span 2; flex-direction: row; padding: 12px 16px; border-radius: 18px; }
+    .add-plus { width: 38px; height: 38px; font-size: 22px; flex-shrink: 0; }
+    .add-card div.add-text { text-align: left; }
+  }
+
+  /* Empty state */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 16px;
+    background: rgba(255,255,255,0.72);
+    border-radius: 20px;
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  footer a { color: #5c7cfa; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(25, 19, 40, 0.52);
+    backdrop-filter: blur(4px);
+  }
+  .modal-bg.show { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(25, 19, 40, 0.35);
+    animation: popIn 0.2s cubic-bezier(0.22, 1.32, 0.45, 1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .modal-head h2 { margin: 0; font-size: 19px; font-weight: 900; }
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(43, 35, 64, 0.08);
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(43, 35, 64, 0.06);
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(43, 35, 64, 0.08);
+  }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 12px; font-weight: 800; color: var(--ink-soft); }
+  .field input, .field select, .field textarea {
+    border: 1.5px solid rgba(43, 35, 64, 0.16);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: #5c7cfa;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .drop-zone {
+    border: 2px dashed rgba(92, 124, 250, 0.45);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    background: rgba(92, 124, 250, 0.05);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  .drop-zone.loaded {
+    border-color: #0ca678;
+    background: rgba(12, 166, 120, 0.08);
+    color: #087f5b;
+  }
+
+  .note {
+    background: #fff9db;
+    border: 1px solid #ffe066;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 12px;
+    color: #7c5800;
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ff7a59, #ff4d6d);
+    box-shadow: 0 5px 14px rgba(255, 77, 109, 0.28);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1.5px solid rgba(43, 35, 64, 0.16);
+    background: #f8f9fa;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .code-box {
+    background: #1a1b26;
+    color: #a9b1d6;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 180px;
+    overflow: auto;
+    margin: 8px 0;
+  }
+
+  .gh-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Full-screen Player Overlay for locally uploaded HTML games */
+  #player-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: none;
+    flex-direction: column;
+    background: #111;
+  }
+  #player-overlay.show { display: flex; }
+  .player-bar {
+    height: calc(44px + var(--safe-top));
+    padding: var(--safe-top) 12px 0;
+    background: rgba(20, 20, 28, 0.94);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .player-bar button {
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #player-frame {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: #fff;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: calc(20px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(34, 28, 52, 0.92);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 90;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="bg-deco" aria-hidden="true">
+  <span class="bubble b1"></span>
+  <span class="bubble b2"></span>
+  <span class="bubble b3"></span>
+  <span class="bubble b4"></span>
+</div>
+
+<div class="wrap">
+  <!-- Header -->
+  <header class="hero">
+    <div class="logo-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+    </div>
+    <h1>付敏嘉小游戏乐园</h1>
+    <p class="hero-sub">点开即玩 · 手机电脑双适配 · 持续上新中</p>
+    <div class="hero-meta">
+      <span class="stat-pill">已收录 <strong id="stat-total">4</strong> 款</span>
+      <span class="stat-pill">收藏 <strong id="stat-fav">0</strong> 款</span>
+      <button class="upload-cta" id="btn-open-add">＋ 上传 / 添加游戏</button>
+    </div>
+  </header>
+
+  <!-- Filter & Search -->
+  <section class="toolbar">
+    <div class="chips" id="filter-chips"></div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input type="search" id="search-input" placeholder="搜索小游戏..." autocomplete="off" />
+    </div>
+  </section>
+
+  <!-- Games Grid -->
+  <main class="grid" id="games-grid"></main>
+
+  <footer>
+    <div>付敏嘉小游戏乐园 · 纯前端静态网页 · 点击任意卡片即可开玩</div>
+    <div id="footer-extra"></div>
+  </footer>
+</div>
+
+<!-- Add / Upload Game Modal -->
+<div class="modal-bg" id="add-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>上传 / 添加小游戏</h2>
+      <button class="close-btn" id="btn-close-add" aria-label="关闭">×</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="local">本地导入（立即玩）</button>
+      <button class="tab-btn" data-tab="github">上架到 GitHub（永久）</button>
+    </div>
+
+    <!-- Tab 1: Local pure-frontend upload/import -->
+    <div id="tab-local">
+      <div class="note">
+        纯前端网页没有后台服务器：这里导入的 <strong>.html 文件或网址</strong> 会保存在<strong>当前浏览器本地</strong>，打开就能直接玩。想让所有手机/电脑都能看到，请切换到右侧「上架到 GitHub」。
+      </div>
+
+      <label class="drop-zone" id="drop-zone" for="file-input">
+        <div id="drop-text">📁 点击选择单文件 .html 小游戏（或拖到这里）</div>
+        <input type="file" id="file-input" accept=".html,.htm,text/html" style="display:none" />
+      </label>
+
+      <div class="field">
+        <label>或者填入在线游戏链接（选填，上传文件后无需填）</label>
+        <input type="url" id="in-url" placeholder="https://..." />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>游戏名称 *</label>
+          <input type="text" id="in-title" placeholder="例如：贪吃蛇" maxlength="20" />
+        </div>
+        <div class="field">
+          <label>分类</label>
+          <select id="in-cat">
+            <option value="休闲">休闲</option>
+            <option value="益智">益智</option>
+            <option value="射击">射击</option>
+            <option value="塔防">塔防</option>
+            <option value="动作">动作</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>封面表情</label>
+          <input type="text" id="in-emoji" value="🎮" maxlength="4" />
+        </div>
+        <div class="field">
+          <label>主题色</label>
+          <input type="color" id="in-color" value="#5c7cfa" style="height:38px;padding:3px" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>一句话简介</label>
+        <input type="text" id="in-sub" placeholder="例如：经典吞噬长大，支持触屏划动" maxlength="40" />
+      </div>
+
+      <button class="btn-primary" id="btn-save-local">保存到乐园</button>
+    </div>
+
+    <!-- Tab 2: Permanent GitHub helper -->
+    <div id="tab-github" style="display:none">
+      <div class="note">
+        只需 3 步就能让所有手机和电脑访问新游戏：<br>
+        1. 把新游戏的 HTML 文件上传到仓库的 <code>games/</code> 目录；<br>
+        2. 复制下面生成的配置，添加到 <code>games.json</code> 末尾数组里；<br>
+        3. 等 GitHub Pages 自动部署（约 30 秒）即可生效！
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>文件名（放到 games/ 下）</label>
+          <input type="text" id="gh-file" placeholder="snake.html" />
+        </div>
+        <div class="field">
+          <label>游戏名称</label>
+          <input type="text" id="gh-title" placeholder="贪吃蛇大作战" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>分类</label>
+          <select id="gh-cat">
+            <option value="休闲">休闲</option>
+            <option value="益智">益智</option>
+            <option value="射击">射击</option>
+            <option value="塔防">塔防</option>
+            <option value="动作">动作</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>封面表情</label>
+          <input type="text" id="gh-emoji" value="🐍" maxlength="4" />
+        </div>
+      </div>
+      <div class="field">
+        <label>简介</label>
+        <input type="text" id="gh-sub" placeholder="一句话特色说明" />
+      </div>
+
+      <div class="code-box" id="gh-json"></div>
+      <button class="btn-primary" id="btn-copy-json">复制 games.json 配置</button>
+      <div class="gh-links">
+        <a class="btn-secondary" href="https://github.com/chordstar-cpu/fuminjia-games/upload/main/games" target="_blank" rel="noopener">① 上传到 games/</a>
+        <a class="btn-secondary" href="https://github.com/chordstar-cpu/fuminjia-games/edit/main/games.json" target="_blank" rel="noopener">② 编辑 games.json</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full-screen player for local HTML imports -->
+<div id="player-overlay">
+  <div class="player-bar">
+    <button id="btn-player-back">← 返回乐园</button>
+    <span id="player-title" style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+    <span style="width:74px"></span>
+  </div>
+  <iframe id="player-frame" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-modals"></iframe>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const LS_FAVS = 'fmj_arcade_favs_v1';
+  const LS_LOCAL = 'fmj_arcade_local_games_v1';
+  const LS_RECENT = 'fmj_arcade_recent_v1';
+  const MAX_LOCAL_FILE_BYTES = 2 * 1024 * 1024; // 2MB safety cap for localStorage
+
+  // Embedded fallback so double-clicking index.html locally (file://) works without CORS
+  const DEFAULT_GAMES = [
+    {
+      id: 'angry-birds',
+      title: '愤怒的小鸟',
+      subtitle: '物理弹射 · 8 大关卡 · 5 种技能小鸟',
+      url: 'games/angry-birds.html',
+      category: '射击',
+      tags: ['物理', '关卡', '横竖屏'],
+      cover: 'angry-birds',
+      accent: '#ef4444',
+      gradient: 'linear-gradient(135deg, #38bdf8 0%, #7dd3fc 52%, #86efac 100%)',
+      isNew: false
+    },
+    {
+      id: 'tetris',
+      title: '俄罗斯方块',
+      subtitle: '现代 SRS 踢墙 · T-Spin · 手势与按键',
+      url: 'games/tetris.html',
+      category: '益智',
+      tags: ['经典', '连击', '单手'],
+      cover: 'tetris',
+      accent: '#8b5cf6',
+      gradient: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)',
+      isNew: false
+    },
+    {
+      id: 'zombie-cannon',
+      title: '向僵尸开炮',
+      subtitle: '竖屏割草 · 12 种肉鸽技能 · 轨道轰炸',
+      url: 'games/zombie-cannon.html',
+      category: '射击',
+      tags: ['肉鸽', 'Boss', '爽感'],
+      cover: 'zombie-cannon',
+      accent: '#f97316',
+      gradient: 'linear-gradient(135deg, #1f2937 0%, #431407 58%, #9a3412 100%)',
+      isNew: true
+    },
+    {
+      id: 'carrot-defense',
+      title: '保卫萝卜',
+      subtitle: '可爱塔防 · 3 张地图 · 集火清障碍',
+      url: 'games/carrot-defense.html',
+      category: '塔防',
+      tags: ['卡通', '策略', '金萝卜'],
+      cover: 'carrot-defense',
+      accent: '#f59e0b',
+      gradient: 'linear-gradient(135deg, #4ade80 0%, #86efac 52%, #fef08a 100%)',
+      isNew: true
+    }
+  ];
+
+  // Rich bespoke SVG cover illustrations for the 4 built-in games
+  const COVERS = {
+    'angry-birds': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ab-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#c9eeff"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#ab-sky)"/>
+        <circle cx="52" cy="48" r="24" fill="#fef08a" opacity="0.85"/>
+        <ellipse cx="250" cy="46" rx="28" ry="14" fill="#fff" opacity="0.85"/>
+        <ellipse cx="272" cy="52" rx="18" ry="11" fill="#fff" opacity="0.85"/>
+        <path d="M0 176 Q90 132 190 174 Q260 148 320 172 L320 220 L0 220 Z" fill="#58b947"/>
+        <rect y="186" width="320" height="34" fill="#469635"/>
+        <!-- Slingshot -->
+        <path d="M72 190 L72 142 Q56 126 52 108 M72 142 Q88 126 92 108" stroke="#6f3e19" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <!-- Trajectory -->
+        <circle cx="118" cy="108" r="3.5" fill="#fff" opacity="0.85"/>
+        <circle cx="146" cy="96" r="3" fill="#fff" opacity="0.72"/>
+        <circle cx="174" cy="94" r="2.5" fill="#fff" opacity="0.6"/>
+        <!-- Wood tower & Pig -->
+        <rect x="228" y="138" width="12" height="50" rx="2" fill="#c2833c" stroke="#5c3410" stroke-width="2"/>
+        <rect x="276" y="138" width="12" height="50" rx="2" fill="#c2833c" stroke="#5c3410" stroke-width="2"/>
+        <rect x="220" y="126" width="76" height="14" rx="2" fill="#d99a4e" stroke="#5c3410" stroke-width="2"/>
+        <circle cx="258" cy="170" r="16" fill="#76d63b" stroke="#2d5c12" stroke-width="2.5"/>
+        <ellipse cx="258" cy="173" rx="7" ry="5" fill="#9cf062" stroke="#2d5c12" stroke-width="1.5"/>
+        <circle cx="255" cy="173" r="1.5" fill="#2d5c12"/>
+        <circle cx="261" cy="173" r="1.5" fill="#2d5c12"/>
+        <circle cx="251" cy="164" r="3.5" fill="#fff"/>
+        <circle cx="265" cy="164" r="3.5" fill="#fff"/>
+        <circle cx="251" cy="164" r="1.6" fill="#111"/>
+        <circle cx="265" cy="164" r="1.6" fill="#111"/>
+        <!-- Red Bird -->
+        <g transform="translate(152,118) rotate(-10)">
+          <path d="M-24 0 L-38 -8 L-34 2 L-40 10 Z" fill="#1f1f1f"/>
+          <circle r="24" fill="#e53935" stroke="#5c1010" stroke-width="3"/>
+          <path d="M-4 -22 L-10 -34 L2 -25 L8 -35 L10 -22 Z" fill="#e53935" stroke="#5c1010" stroke-width="2"/>
+          <ellipse cx="4" cy="14" rx="14" ry="8" fill="#fbe9e7"/>
+          <circle cx="4" cy="-3" r="6" fill="#fff" stroke="#111" stroke-width="1.8"/>
+          <circle cx="15" cy="-3" r="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/>
+          <circle cx="6" cy="-3" r="2.2" fill="#111"/>
+          <circle cx="16" cy="-3" r="2.2" fill="#111"/>
+          <path d="M-5 -10 L10 -5 M22 -10 L9 -5" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="4,4 22,8 5,14" fill="#ffb300" stroke="#5c3400" stroke-width="1.8"/>
+        </g>
+      </svg>`,
+    'tetris': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tt-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b1024"/>
+            <stop offset="55%" stop-color="#1b1a4a"/>
+            <stop offset="100%" stop-color="#0f2544"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#tt-bg)"/>
+        <!-- Subtle grid -->
+        <g stroke="#64748b" stroke-opacity="0.16" stroke-width="1">
+          <path d="M80 0 V220 M112 0 V220 M144 0 V220 M176 0 V220 M208 0 V220 M240 0 V220"/>
+          <path d="M60 28 H260 M60 60 H260 M60 92 H260 M60 124 H260 M60 156 H260 M60 188 H260"/>
+        </g>
+        <!-- Falling T piece (glowing) -->
+        <g transform="translate(112,28)">
+          <rect x="34" y="2" width="28" height="28" rx="6" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>
+          <rect x="2" y="34" width="28" height="28" rx="6" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>
+          <rect x="34" y="34" width="28" height="28" rx="6" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>
+          <rect x="66" y="34" width="28" height="28" rx="6" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>
+        </g>
+        <!-- Ghost outline -->
+        <g transform="translate(112,124)" fill="none" stroke="#c084fc" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 3">
+          <rect x="34" y="2" width="28" height="28" rx="5"/>
+          <rect x="2" y="34" width="28" height="28" rx="5"/>
+          <rect x="34" y="34" width="28" height="28" rx="5"/>
+          <rect x="66" y="34" width="28" height="28" rx="5"/>
+        </g>
+        <!-- Stacked colorful bottom blocks -->
+        <g stroke="#fff" stroke-opacity="0.35" stroke-width="1.5">
+          <rect x="82" y="190" width="28" height="28" rx="5" fill="#f97316"/>
+          <rect x="82" y="158" width="28" height="28" rx="5" fill="#f97316"/>
+          <rect x="82" y="126" width="28" height="28" rx="5" fill="#f97316"/>
+          <rect x="114" y="190" width="28" height="28" rx="5" fill="#22d3ee"/>
+          <rect x="146" y="190" width="28" height="28" rx="5" fill="#22d3ee"/>
+          <rect x="178" y="190" width="28" height="28" rx="5" fill="#22d3ee"/>
+          <rect x="210" y="190" width="28" height="28" rx="5" fill="#22d3ee"/>
+          <rect x="178" y="158" width="28" height="28" rx="5" fill="#22c55e"/>
+          <rect x="210" y="158" width="28" height="28" rx="5" fill="#22c55e"/>
+          <rect x="210" y="126" width="28" height="28" rx="5" fill="#f43f5e"/>
+          <rect x="46" y="158" width="28" height="28" rx="5" fill="#facc15"/>
+          <rect x="46" y="190" width="28" height="28" rx="5" fill="#facc15"/>
+        </g>
+      </svg>`,
+    'zombie-cannon': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="zc-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e2430"/>
+            <stop offset="65%" stop-color="#3b211a"/>
+            <stop offset="100%" stop-color="#181c23"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#zc-bg)"/>
+        <!-- Lane lines -->
+        <rect x="157" y="14" width="6" height="26" fill="#facc15" opacity="0.28"/>
+        <rect x="157" y="64" width="6" height="26" fill="#facc15" opacity="0.28"/>
+        <rect x="157" y="114" width="6" height="26" fill="#facc15" opacity="0.28"/>
+        <!-- Explosion glow -->
+        <circle cx="222" cy="78" r="34" fill="#f97316" opacity="0.32"/>
+        <circle cx="222" cy="78" r="18" fill="#fde047" opacity="0.72"/>
+        <!-- TNT Barrel -->
+        <rect x="208" y="64" width="28" height="32" rx="6" fill="#dc2626" stroke="#450a0a" stroke-width="2.5"/>
+        <rect x="210" y="75" width="24" height="10" fill="#fde047"/>
+        <!-- Zombies -->
+        <g transform="translate(98,64)">
+          <ellipse cx="0" cy="4" rx="18" ry="12" fill="#475569" stroke="#1a2e05" stroke-width="2"/>
+          <circle cx="0" cy="-2" r="13" fill="#6b9c49" stroke="#1a2e05" stroke-width="2"/>
+          <circle cx="-5" cy="0" r="2.8" fill="#fef2f2"/>
+          <circle cx="5" cy="0" r="2.8" fill="#fef2f2"/>
+          <circle cx="-5" cy="1" r="1.2" fill="#7f1d1d"/>
+          <circle cx="5" cy="1" r="1.2" fill="#7f1d1d"/>
+        </g>
+        <g transform="translate(158,52)">
+          <ellipse cx="0" cy="6" rx="22" ry="14" fill="#7f1d1d" stroke="#1a2e05" stroke-width="2"/>
+          <circle cx="0" cy="0" r="16" fill="#4d7c0f" stroke="#1a2e05" stroke-width="2"/>
+          <polygon points="-14,-10 -22,-24 -4,-13" fill="#facc15" stroke="#451a03" stroke-width="1.5"/>
+          <polygon points="14,-10 22,-24 4,-13" fill="#facc15" stroke="#451a03" stroke-width="1.5"/>
+          <circle cx="-6" cy="2" r="3" fill="#fef08a"/>
+          <circle cx="6" cy="2" r="3" fill="#fef08a"/>
+        </g>
+        <!-- Laser & Bullets -->
+        <line x1="160" y1="184" x2="104" y2="70" stroke="#c084fc" stroke-width="4" opacity="0.65"/>
+        <rect x="148" y="114" width="6" height="16" rx="3" fill="#fde047" transform="rotate(-12 151 122)"/>
+        <rect x="172" y="108" width="6" height="16" rx="3" fill="#fb923c" transform="rotate(14 175 116)"/>
+        <!-- Defense Wall -->
+        <rect y="168" width="320" height="52" fill="#2d333d"/>
+        <rect y="168" width="320" height="8" fill="#eab308"/>
+        <!-- Turret -->
+        <g transform="translate(160,186)">
+          <circle r="24" fill="#2c3442" stroke="#64748b" stroke-width="3"/>
+          <rect x="-8" y="-34" width="16" height="28" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="0" cy="-38" r="8" fill="#fef08a"/>
+          <circle r="14" fill="#ea580c" stroke="#1c1917" stroke-width="2.5"/>
+        </g>
+      </svg>`,
+    'carrot-defense': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="220" fill="#78d25a"/>
+        <!-- Checker accents -->
+        <rect x="0" y="0" width="64" height="55" fill="#6cc750"/>
+        <rect x="128" y="0" width="64" height="55" fill="#6cc750"/>
+        <rect x="256" y="0" width="64" height="55" fill="#6cc750"/>
+        <rect x="64" y="165" width="64" height="55" fill="#6cc750"/>
+        <rect x="192" y="165" width="64" height="55" fill="#6cc750"/>
+        <!-- Winding road -->
+        <path d="M22 68 H160 Q188 68 188 96 V140 Q188 164 218 164 H272" stroke="#c9a972" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M22 68 H160 Q188 68 188 96 V140 Q188 164 218 164 H272" stroke="#f5e7c4" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- Pink blob monster -->
+        <g transform="translate(88,68)">
+          <circle r="18" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/>
+          <circle cx="-6" cy="-2" r="4" fill="#fff"/>
+          <circle cx="6" cy="-2" r="4" fill="#fff"/>
+          <circle cx="-6" cy="-2" r="2" fill="#111"/>
+          <circle cx="6" cy="-2" r="2" fill="#111"/>
+        </g>
+        <!-- Bottle Tower -->
+        <g transform="translate(106,144)">
+          <rect x="-20" y="-20" width="40" height="40" rx="11" fill="#f8fafc" stroke="#442815" stroke-width="2.5"/>
+          <rect x="-5" y="-24" width="14" height="22" rx="5" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+          <circle r="11" fill="#86efac" stroke="#14532d" stroke-width="2"/>
+        </g>
+        <!-- Sunburst Tower -->
+        <g transform="translate(248,68)">
+          <circle r="28" fill="#fef08a" opacity="0.38"/>
+          <rect x="-20" y="-20" width="40" height="40" rx="11" fill="#f8fafc" stroke="#442815" stroke-width="2.5"/>
+          <circle r="14" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+          <circle r="7" fill="#f97316"/>
+        </g>
+        <!-- Cute Carrot -->
+        <g transform="translate(260,152)">
+          <ellipse cx="0" cy="24" rx="18" ry="6" fill="#000" opacity="0.16"/>
+          <ellipse cx="-8" cy="-22" rx="6" ry="12" fill="#4ade80" stroke="#166534" stroke-width="2" transform="rotate(-24 -8 -22)"/>
+          <ellipse cx="0" cy="-26" rx="6" ry="13" fill="#4ade80" stroke="#166534" stroke-width="2"/>
+          <ellipse cx="8" cy="-22" rx="6" ry="12" fill="#4ade80" stroke="#166534" stroke-width="2" transform="rotate(24 8 -22)"/>
+          <path d="M-19 -8 Q0 -24 19 -8 Q22 14 0 26 Q-22 14 -19 -8 Z" fill="#ff7b19" stroke="#5c2606" stroke-width="2.8"/>
+          <circle cx="-7" cy="0" r="3.4" fill="#1c1917"/>
+          <circle cx="7" cy="0" r="3.4" fill="#1c1917"/>
+          <circle cx="-8" cy="-1.2" r="1.2" fill="#fff"/>
+          <circle cx="6" cy="-1.2" r="1.2" fill="#fff"/>
+          <ellipse cx="-12" cy="6" rx="4" ry="2.2" fill="#fb7185" opacity="0.55"/>
+          <ellipse cx="12" cy="6" rx="4" ry="2.2" fill="#fb7185" opacity="0.55"/>
+          <path d="M-5 5 Q0 10 5 5" stroke="#5c2606" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </g>
+      </svg>`
+  };
+
+  // =========================================================================
+  // STATE
+  // =========================================================================
+  let remoteGames = DEFAULT_GAMES.slice();
+  let localGames = [];
+  let favs = new Set();
+  let recent = {};
+  let activeCategory = '全部';
+  let searchQuery = '';
+  let uploadedFileContent = '';
+  let uploadedFileName = '';
+
+  function loadStorage() {
+    try { favs = new Set(JSON.parse(localStorage.getItem(LS_FAVS) || '[]')); } catch (e) {}
+    try { localGames = JSON.parse(localStorage.getItem(LS_LOCAL) || '[]'); if (!Array.isArray(localGames)) localGames = []; } catch (e) { localGames = []; }
+    try { recent = JSON.parse(localStorage.getItem(LS_RECENT) || '{}') || {}; } catch (e) {}
+  }
+
+  function saveFavs() { try { localStorage.setItem(LS_FAVS, JSON.stringify([...favs])); } catch (e) {} }
+  function saveLocal() { try { localStorage.setItem(LS_LOCAL, JSON.stringify(localGames)); } catch (e) { return false; } return true; }
+  function saveRecent() { try { localStorage.setItem(LS_RECENT, JSON.stringify(recent)); } catch (e) {} }
+
+  function safeUrl(u) {
+    if (!u || typeof u !== 'string') return '#';
+    const trimmed = u.trim();
+    if (/^(https?:)?\/\//i.test(trimmed)) return trimmed;
+    if (/^[a-zA-Z0-9._\-\/]+$/.test(trimmed) && !trimmed.startsWith('..')) return trimmed;
+    return '#';
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getAllGames() {
+    return [...remoteGames, ...localGames.map(g => ({ ...g, isLocal: true }))];
+  }
+
+  // Load games.json over HTTP/HTTPS (gracefully falls back to DEFAULT_GAMES on file://)
+  async function fetchGamesManifest() {
+    if (location.protocol === 'file:') return;
+    try {
+      const res = await fetch('games.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        remoteGames = data;
+        renderAll();
+      }
+    } catch (e) {
+      // Fallback already populated
+    }
+  }
+
+  // =========================================================================
+  // RENDERING
+  // =========================================================================
+  function renderChips() {
+    const all = getAllGames();
+    const catSet = new Set(['全部', '收藏']);
+    all.forEach(g => { if (g.category) catSet.add(g.category); });
+    if (localGames.length) catSet.add('本地');
+
+    const wrap = document.getElementById('filter-chips');
+    wrap.innerHTML = '';
+    for (const c of catSet) {
+      const b = document.createElement('button');
+      b.className = 'chip' + (activeCategory === c ? ' active' : '');
+      b.textContent = c === '收藏' ? `❤️ 收藏` : c;
+      b.addEventListener('click', () => {
+        activeCategory = c;
+        renderAll();
+      });
+      wrap.appendChild(b);
+    }
+  }
+
+  function renderGrid() {
+    const all = getAllGames();
+    const q = searchQuery.trim().toLowerCase();
+
+    const filtered = all.filter(g => {
+      if (activeCategory === '收藏' && !favs.has(g.id)) return false;
+      else if (activeCategory === '本地' && !g.isLocal) return false;
+      else if (!['全部', '收藏', '本地'].includes(activeCategory) && g.category !== activeCategory) return false;
+
+      if (q) {
+        const hay = [g.title, g.subtitle, g.category, ...(g.tags || [])].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('stat-total').textContent = all.length;
+    document.getElementById('stat-fav').textContent = favs.size;
+
+    const grid = document.getElementById('games-grid');
+    grid.innerHTML = '';
+
+    if (!filtered.length) {
+      const emp = document.createElement('div');
+      emp.className = 'empty';
+      emp.textContent = activeCategory === '收藏'
+        ? '还没有收藏的游戏，点击卡片右上角 ♥ 即可收藏！'
+        : '没有找到匹配的小游戏，换个关键词试试～';
+      grid.appendChild(emp);
+    } else {
+      for (const g of filtered) {
+        const isFav = favs.has(g.id);
+        const card = document.createElement('a');
+        card.className = 'game-card';
+        const isInlineHtml = g.isLocal && !!g.htmlContent;
+        card.href = isInlineHtml ? '#' : safeUrl(g.url);
+
+        const accent = g.accent || '#5c7cfa';
+        const grad = g.gradient || `linear-gradient(135deg, ${accent} 0%, #74c0fc 100%)`;
+        const coverHtml = (g.cover && COVERS[g.cover])
+          ? COVERS[g.cover]
+          : `<span class="cover-emoji">${esc(g.emoji || '🎮')}</span>`;
+
+        const badge = g.isLocal
+          ? '<span class="badge-corner local">本地</span>'
+          : (g.isNew ? '<span class="badge-corner new">上新</span>' : (g.category ? `<span class="badge-corner">${esc(g.category)}</span>` : ''));
+
+        const tagsHtml = (g.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+        const played = recent[g.id] ? '上次玩过' : (g.category || '即点即玩');
+
+        card.innerHTML = `
+          <div class="cover" style="background:${esc(grad)}">
+            ${coverHtml}
+            ${badge}
+            <div class="card-actions">
+              <button type="button" class="mini-act ${isFav ? 'fav' : ''}" data-fav="${esc(g.id)}" title="收藏">${isFav ? '♥' : '♡'}</button>
+              ${g.isLocal ? `<button type="button" class="mini-act del" data-del="${esc(g.id)}" title="删除">✕</button>` : ''}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3 class="card-title">${esc(g.title)}</h3>
+            </div>
+            <p class="card-sub">${esc(g.subtitle || '')}</p>
+            <div class="tags">${tagsHtml}</div>
+            <div class="play-row">
+              <span class="play-hint">${esc(played)}</span>
+              <span class="play-pill" style="background:${esc(accent)}">开玩 ▶</span>
+            </div>
+          </div>`;
+
+        card.addEventListener('click', (e) => {
+          const favBtn = e.target.closest('[data-fav]');
+          if (favBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (favs.has(g.id)) { favs.delete(g.id); showToast('已取消收藏'); }
+            else { favs.add(g.id); showToast('已加入收藏 ♥'); }
+            saveFavs();
+            renderAll();
+            return;
+          }
+          const delBtn = e.target.closest('[data-del]');
+          if (delBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            localGames = localGames.filter(x => x.id !== g.id);
+            favs.delete(g.id);
+            saveLocal();
+            saveFavs();
+            showToast('已移除本地游戏');
+            renderAll();
+            return;
+          }
+          recent[g.id] = Date.now();
+          saveRecent();
+          if (isInlineHtml) {
+            e.preventDefault();
+            openLocalPlayer(g);
+          }
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    // Add New Game Card (visible when not searching)
+    if (!q && (activeCategory === '全部' || activeCategory === '本地')) {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'add-card';
+      add.innerHTML = `<div class="add-plus">＋</div><div class="add-text"><strong>添加 / 上传小游戏</strong><br><span>支持导入本地 .html 文件或挂到 GitHub</span></div>`;
+      add.addEventListener('click', openAddModal);
+      grid.appendChild(add);
+    }
+
+    // Footer extra link
+    const fe = document.getElementById('footer-extra');
+    if (localGames.length > 0) {
+      fe.innerHTML = `当前浏览器已本地保存 ${localGames.length} 款游戏 · <a href="#" id="clear-local">清空本地导入</a>`;
+      document.getElementById('clear-local').addEventListener('click', (e) => {
+        e.preventDefault();
+        localGames = [];
+        saveLocal();
+        activeCategory = '全部';
+        showToast('已清空本地导入的游戏');
+        renderAll();
+      });
+    } else {
+      fe.innerHTML = `<a href="https://github.com/chordstar-cpu/fuminjia-games" target="_blank" rel="noopener">GitHub 源码与上新说明</a>`;
+    }
+  }
+
+  function renderAll() {
+    renderChips();
+    renderGrid();
+  }
+
+  // =========================================================================
+  // LOCAL HTML PLAYER
+  // =========================================================================
+  function openLocalPlayer(g) {
+    document.getElementById('player-title').textContent = g.title;
+    document.getElementById('player-frame').srcdoc = g.htmlContent;
+    document.getElementById('player-overlay').classList.add('show');
+  }
+  document.getElementById('btn-player-back').addEventListener('click', () => {
+    document.getElementById('player-overlay').classList.remove('show');
+    document.getElementById('player-frame').srcdoc = '';
+  });
+
+  // =========================================================================
+  // ADD / UPLOAD MODAL
+  // =========================================================================
+  const addModal = document.getElementById('add-modal');
+  function openAddModal() { addModal.classList.add('show'); updateGhPreview(); }
+  function closeAddModal() { addModal.classList.remove('show'); }
+
+  document.getElementById('btn-open-add').addEventListener('click', openAddModal);
+  document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
+  addModal.addEventListener('click', (e) => { if (e.target === addModal) closeAddModal(); });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const isLocal = btn.dataset.tab === 'local';
+      document.getElementById('tab-local').style.display = isLocal ? 'block' : 'none';
+      document.getElementById('tab-github').style.display = isLocal ? 'none' : 'block';
+      if (!isLocal) updateGhPreview();
+    });
+  });
+
+  // File picker & drag-drop
+  const fileInput = document.getElementById('file-input');
+  const dropZone = document.getElementById('drop-zone');
+  function handleFile(file) {
+    if (!file) return;
+    if (file.size > MAX_LOCAL_FILE_BYTES) {
+      showToast('文件超过 2MB，建议使用 GitHub 永久上架');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      uploadedFileContent = String(reader.result || '');
+      uploadedFileName = file.name;
+      dropZone.classList.add('loaded');
+      document.getElementById('drop-text').textContent = `✅ 已加载：${file.name} (${Math.round(file.size / 1024)} KB)`;
+      if (!document.getElementById('in-title').value.trim()) {
+        document.getElementById('in-title').value = file.name.replace(/\.html?$/i, '').slice(0, 20);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+  fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  document.getElementById('btn-save-local').addEventListener('click', () => {
+    const title = document.getElementById('in-title').value.trim();
+    const url = document.getElementById('in-url').value.trim();
+    const cat = document.getElementById('in-cat').value;
+    const emoji = document.getElementById('in-emoji').value.trim() || '🎮';
+    const accent = document.getElementById('in-color').value || '#5c7cfa';
+    const sub = document.getElementById('in-sub').value.trim() || '本地导入小游戏';
+
+    if (!title) { showToast('请填写游戏名称'); return; }
+    if (!uploadedFileContent && !url) { showToast('请选择 .html 文件或填入网址'); return; }
+    if (!uploadedFileContent && !/^https?:\/\//i.test(url)) { showToast('网址需以 http:// 或 https:// 开头'); return; }
+
+    const item = {
+      id: 'local-' + Date.now(),
+      title,
+      subtitle: sub,
+      category: cat,
+      emoji,
+      accent,
+      gradient: `linear-gradient(135deg, ${accent} 0%, #ffd8a8 100%)`,
+      tags: ['本地'],
+      url: uploadedFileContent ? '' : url,
+      htmlContent: uploadedFileContent || ''
+    };
+    localGames.push(item);
+    if (!saveLocal()) {
+      localGames.pop();
+      showToast('浏览器存储空间已满，请删除旧游戏或上架到 GitHub');
+      return;
+    }
+
+    // Reset inputs
+    uploadedFileContent = '';
+    uploadedFileName = '';
+    fileInput.value = '';
+    dropZone.classList.remove('loaded');
+    document.getElementById('drop-text').textContent = '📁 点击选择单文件 .html 小游戏（或拖到这里）';
+    document.getElementById('in-title').value = '';
+    document.getElementById('in-url').value = '';
+    document.getElementById('in-sub').value = '';
+
+    closeAddModal();
+    activeCategory = '全部';
+    renderAll();
+    showToast(`「${title}」已添加到乐园！`);
+  });
+
+  // GitHub snippet generator
+  function updateGhPreview() {
+    const rawFile = (document.getElementById('gh-file').value.trim() || 'my-game.html').replace(/^games\//, '');
+    const title = document.getElementById('gh-title').value.trim() || '新小游戏';
+    const cat = document.getElementById('gh-cat').value;
+    const emoji = document.getElementById('gh-emoji').value.trim() || '🎮';
+    const sub = document.getElementById('gh-sub').value.trim() || '好玩的新游戏，手机电脑都可玩';
+    const id = rawFile.replace(/\.html?$/i, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-') || 'new-game';
+    const snippet = {
+      id,
+      title,
+      subtitle: sub,
+      url: 'games/' + rawFile,
+      category: cat,
+      tags: [cat, '新上线'],
+      emoji,
+      accent: '#5c7cfa',
+      gradient: 'linear-gradient(135deg, #5c7cfa 0%, #74c0fc 100%)',
+      isNew: true
+    };
+    document.getElementById('gh-json').textContent = ',\n' + JSON.stringify(snippet, null, 2);
+  }
+  ['gh-file', 'gh-title', 'gh-cat', 'gh-emoji', 'gh-sub'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateGhPreview);
+  });
+  document.getElementById('btn-copy-json').addEventListener('click', async () => {
+    const txt = document.getElementById('gh-json').textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('已复制 games.json 配置！');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+  });
+
+  // Search input
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderGrid();
+  });
+
+  // Boot!
+  loadStorage();
+  renderAll();
+  fetchGamesManifest();
+})();
+</script>
+</body>
+</html>
