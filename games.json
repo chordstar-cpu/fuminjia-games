@@ -63,5 +63,18 @@
     "gradient": "linear-gradient(135deg, #0ea5e9 0%, #7dd3fc 52%, #fde047 100%)",
     "addedAt": "2026-12-29",
     "isNew": true
+  },
+  {
+    "id": "snake-battle",
+    "title": "贪吃蛇大战",
+    "subtitle": "20 条 AI 混战 · 虚拟摇杆加速 · 无尽/限时",
+    "url": "games/snake-battle.html",
+    "category": "休闲",
+    "tags": ["对战", "皮肤", "排行榜"],
+    "cover": "snake-battle",
+    "accent": "#10b981",
+    "gradient": "linear-gradient(135deg, #0f172a 0%, #064e3b 55%, #10b981 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
   }
 ]
