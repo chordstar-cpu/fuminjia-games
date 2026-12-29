@@ -242,7 +242,7 @@
   /* Games Grid */
   .grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 14px;
   }
 
@@ -746,7 +746,7 @@
     <h1>付敏嘉小游戏乐园</h1>
     <p class="hero-sub">点开即玩 · 手机电脑双适配 · 持续上新中</p>
     <div class="hero-meta">
-      <span class="stat-pill">已收录 <strong id="stat-total">4</strong> 款</span>
+      <span class="stat-pill">已收录 <strong id="stat-total">5</strong> 款</span>
       <span class="stat-pill">收藏 <strong id="stat-fav">0</strong> 款</span>
       <button class="upload-cta" id="btn-open-add">＋ 上传 / 添加游戏</button>
     </div>
@@ -955,6 +955,18 @@
       accent: '#f59e0b',
       gradient: 'linear-gradient(135deg, #4ade80 0%, #86efac 52%, #fef08a 100%)',
       isNew: true
+    },
+    {
+      id: 'tom-run',
+      title: '汤姆猫跑酷',
+      subtitle: '3D 透视三道 · 追赶浣熊 · 磁铁护盾喷射',
+      url: 'games/tom-run.html',
+      category: '动作',
+      tags: ['跑酷', '道具', '强化'],
+      cover: 'tom-run',
+      accent: '#0ea5e9',
+      gradient: 'linear-gradient(135deg, #0ea5e9 0%, #7dd3fc 52%, #fde047 100%)',
+      isNew: true
     }
   ];
 
@@ -1150,6 +1162,45 @@
           <ellipse cx="-12" cy="6" rx="4" ry="2.2" fill="#fb7185" opacity="0.55"/>
           <ellipse cx="12" cy="6" rx="4" ry="2.2" fill="#fb7185" opacity="0.55"/>
           <path d="M-5 5 Q0 10 5 5" stroke="#5c2606" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </g>
+      </svg>`,
+    'tom-run': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tr-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#bae6fd"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#tr-sky)"/>
+        <circle cx="262" cy="42" r="22" fill="#fef08a"/>
+        <ellipse cx="72" cy="44" rx="24" ry="12" fill="#fff" opacity="0.88"/>
+        <rect y="94" width="320" height="126" fill="#4ade80"/>
+        <polygon points="132,94 188,94 294,220 26,220" fill="#e2e8f0"/>
+        <polygon points="136,94 184,94 278,220 42,220" fill="#475569"/>
+        <line x1="152" y1="94" x2="122" y2="220" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity="0.75"/>
+        <line x1="168" y1="94" x2="198" y2="220" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity="0.75"/>
+        <circle cx="160" cy="118" r="7" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="160" cy="138" r="9" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <rect x="64" y="128" width="46" height="44" rx="7" fill="#3b82f6" stroke="#1e293b" stroke-width="2"/>
+        <rect x="70" y="135" width="34" height="16" rx="4" fill="#bae6fd"/>
+        <g transform="translate(168,162)">
+          <ellipse cx="0" cy="36" rx="22" ry="7" fill="#000" opacity="0.28"/>
+          <path d="M0 16 Q22 6 18 -10" stroke="#6b7280" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <ellipse cx="0" cy="8" rx="18" ry="20" fill="#9ca3af" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-18" r="19" fill="#9ca3af" stroke="#1f2937" stroke-width="2.5"/>
+          <polygon points="-16,-26 -20,-48 -4,-34" fill="#9ca3af" stroke="#1f2937" stroke-width="2.2"/>
+          <polygon points="16,-26 20,-48 4,-34" fill="#9ca3af" stroke="#1f2937" stroke-width="2.2"/>
+          <polygon points="-13,-29 -16,-42 -7,-34" fill="#fda4af"/>
+          <polygon points="13,-29 16,-42 7,-34" fill="#fda4af"/>
+          <rect x="-7" y="-32" width="14" height="4" fill="#4b5563"/>
+          <circle cx="24" cy="-28" r="10" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+          <text x="24" y="-24" text-anchor="middle" font-size="11" fill="#fff">🧲</text>
+        </g>
+        <g transform="translate(158,92) scale(0.55)">
+          <circle cx="14" cy="-8" r="14" fill="#eab308" stroke="#713f12" stroke-width="2"/>
+          <ellipse cx="0" cy="0" rx="14" ry="18" fill="#64748b"/>
+          <circle cx="0" cy="-20" r="13" fill="#94a3b8"/>
         </g>
       </svg>`
   };
