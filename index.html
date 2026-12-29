@@ -746,7 +746,7 @@
     <h1>付敏嘉小游戏乐园</h1>
     <p class="hero-sub">点开即玩 · 手机电脑双适配 · 持续上新中</p>
     <div class="hero-meta">
-      <span class="stat-pill">已收录 <strong id="stat-total">5</strong> 款</span>
+      <span class="stat-pill">已收录 <strong id="stat-total">6</strong> 款</span>
       <span class="stat-pill">收藏 <strong id="stat-fav">0</strong> 款</span>
       <button class="upload-cta" id="btn-open-add">＋ 上传 / 添加游戏</button>
     </div>
@@ -966,6 +966,18 @@
       cover: 'tom-run',
       accent: '#0ea5e9',
       gradient: 'linear-gradient(135deg, #0ea5e9 0%, #7dd3fc 52%, #fde047 100%)',
+      isNew: true
+    },
+    {
+      id: 'snake-battle',
+      title: '贪吃蛇大战',
+      subtitle: '20 条 AI 混战 · 虚拟摇杆加速 · 无尽/限时',
+      url: 'games/snake-battle.html',
+      category: '休闲',
+      tags: ['对战', '皮肤', '排行榜'],
+      cover: 'snake-battle',
+      accent: '#10b981',
+      gradient: 'linear-gradient(135deg, #0f172a 0%, #064e3b 55%, #10b981 100%)',
       isNew: true
     }
   ];
@@ -1202,6 +1214,42 @@
           <ellipse cx="0" cy="0" rx="14" ry="18" fill="#64748b"/>
           <circle cx="0" cy="-20" r="13" fill="#94a3b8"/>
         </g>
+      </svg>`,
+    'snake-battle': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sb-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b1224"/>
+            <stop offset="100%" stop-color="#0f2f2b"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#sb-bg)"/>
+        <g stroke="#94a3b8" stroke-opacity="0.12" stroke-width="1">
+          <path d="M40 0 V220 M80 0 V220 M120 0 V220 M160 0 V220 M200 0 V220 M240 0 V220 M280 0 V220"/>
+          <path d="M0 44 H320 M0 88 H320 M0 132 H320 M0 176 H320"/>
+        </g>
+        <!-- Glowing feast orbs -->
+        <circle cx="62" cy="58" r="7" fill="#facc15"/>
+        <circle cx="258" cy="56" r="8" fill="#f472b6"/>
+        <circle cx="242" cy="176" r="6" fill="#38bdf8"/>
+        <circle cx="88" cy="174" r="5" fill="#4ade80"/>
+        <circle cx="178" cy="40" r="6" fill="#fb923c"/>
+        <!-- Enemy blue snake -->
+        <path d="M286 128 Q232 82 222 138" stroke="#38bdf8" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.88"/>
+        <circle cx="222" cy="138" r="12" fill="#67e8f9"/>
+        <circle cx="218" cy="134" r="3" fill="#fff"/><circle cx="217" cy="134" r="1.4" fill="#111"/>
+        <!-- Main Rainbow Snake -->
+        <circle cx="48" cy="128" r="14" fill="#c084fc"/>
+        <circle cx="68" cy="138" r="15" fill="#38bdf8"/>
+        <circle cx="92" cy="144" r="16" fill="#4ade80"/>
+        <circle cx="116" cy="138" r="16" fill="#facc15"/>
+        <circle cx="136" cy="120" r="17" fill="#fb923c"/>
+        <circle cx="154" cy="100" r="18" fill="#ff5e62"/>
+        <circle cx="176" cy="96" r="20" fill="#ff5e62" stroke="#fff" stroke-width="2.2"/>
+        <circle cx="182" cy="88" r="5.5" fill="#fff"/><circle cx="184" cy="88" r="2.6" fill="#0f172a"/>
+        <circle cx="183" cy="104" r="5.5" fill="#fff"/><circle cx="185" cy="104" r="2.6" fill="#0f172a"/>
+        <!-- Crown on lead snake -->
+        <polygon points="154,70 158,82 166,74 166,86 150,86" fill="#fde047" stroke="#713f12" stroke-width="1.4"/>
       </svg>`
   };
 
