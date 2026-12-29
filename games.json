@@ -102,5 +102,18 @@
     "gradient": "linear-gradient(135deg, #1f4a3b 0%, #122d24 55%, #b45309 100%)",
     "addedAt": "2026-12-29",
     "isNew": true
+  },
+  {
+    "id": "brick-breaker",
+    "title": "弹球打砖块",
+    "subtitle": "10 大霓虹关 · 爆炸连锁 · 多球激光火球",
+    "url": "games/brick-breaker.html",
+    "category": "休闲",
+    "tags": ["弹球", "关卡", "爽感"],
+    "cover": "brick-breaker",
+    "accent": "#ec4899",
+    "gradient": "linear-gradient(135deg, #091026 0%, #3b0764 55%, #0284c7 100%)",
+    "addedAt": "2026-12-29",
+    "isNew": true
   }
 ]
