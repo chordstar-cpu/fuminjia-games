@@ -993,6 +993,18 @@
       isNew: false
     },
     {
+      id: 'gold-miner',
+      title: '黄金矿工',
+      subtitle: '经典抓钩挖金 · 钻石TNT连锁 · 补给商店',
+      url: 'games/gold-miner.html',
+      category: '休闲',
+      tags: ['经典', '关卡', '炸药'],
+      cover: 'gold-miner',
+      accent: '#f59e0b',
+      gradient: 'linear-gradient(135deg, #38bdf8 0%, #fde68a 44%, #b45309 100%)',
+      isNew: true
+    },
+    {
       id: 'doudizhu',
       title: '欢乐斗地主',
       subtitle: '经典 54 张 · 叫/抢地主 · 王炸炸弹春天',
@@ -1498,6 +1510,45 @@
         <rect x="139" y="40" width="42" height="6" rx="3" fill="#ef4444"/>
         <!-- Coins badge -->
         <text x="60" y="188" font-size="18" font-weight="900" fill="#fde047">王炸 ×2</text>
+      </svg>`,
+    'gold-miner': `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gm-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#fef08a"/>
+          </linearGradient>
+          <linearGradient id="gm-earth" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c2712b"/>
+            <stop offset="100%" stop-color="#5c280e"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="86" fill="url(#gm-sky)"/>
+        <circle cx="54" cy="36" r="18" fill="#fde047"/>
+        <ellipse cx="256" cy="34" rx="22" ry="11" fill="#fff" opacity="0.88"/>
+        <ellipse cx="278" cy="38" rx="16" ry="9" fill="#fff" opacity="0.88"/>
+        <rect y="84" width="320" height="136" fill="url(#gm-earth)"/>
+        <rect y="78" width="320" height="10" fill="#4ade80"/>
+        <!-- Miner hat & cart -->
+        <rect x="132" y="54" width="56" height="24" rx="4" fill="#b45309" stroke="#451a03" stroke-width="2.5"/>
+        <circle cx="160" cy="40" r="13" fill="#fed7aa"/>
+        <path d="M144 38 A16 14 0 0 1 176 38 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="160" cy="24" r="4" fill="#fef9c3" stroke="#b45309" stroke-width="1.5"/>
+        <!-- Winch rope & claw reaching for giant gold -->
+        <line x1="160" y1="68" x2="188" y2="138" stroke="#fde68a" stroke-width="3.5"/>
+        <circle cx="188" cy="138" r="5" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+        <path d="M185 140 L176 150 L182 158 M191 140 L200 150 L194 158" stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <!-- Giant gold nugget -->
+        <polygon points="168,162 198,150 228,164 232,190 202,204 170,192" fill="#facc15" stroke="#78350f" stroke-width="3"/>
+        <ellipse cx="192" cy="166" rx="10" ry="5" fill="#fef9c3" opacity="0.75" transform="rotate(-20 192 166)"/>
+        <!-- Sparkling Diamond -->
+        <polygon points="74,142 98,142 108,156 86,184 64,156" fill="#67e8f9" stroke="#0369a1" stroke-width="2.5"/>
+        <line x1="64" y1="156" x2="108" y2="156" stroke="#fff" stroke-width="1.8" opacity="0.8"/>
+        <!-- Rock & TNT -->
+        <polygon points="246,120 274,114 294,132 284,154 252,150" fill="#6b7280" stroke="#1f2937" stroke-width="2.5"/>
+        <rect x="44" y="108" width="26" height="30" rx="4" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
+        <rect x="46" y="118" width="22" height="9" fill="#fef08a"/>
+        <text x="57" y="125" text-anchor="middle" font-size="7" font-weight="900" fill="#7f1d1d">TNT</text>
       </svg>`
   };
 
