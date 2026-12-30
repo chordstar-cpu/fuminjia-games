@@ -78,6 +78,19 @@
     "isNew": false
   },
   {
+    "id": "gold-miner",
+    "title": "黄金矿工",
+    "subtitle": "经典抓钩挖金 · 钻石TNT连锁 · 补给商店",
+    "url": "games/gold-miner.html",
+    "category": "休闲",
+    "tags": ["经典", "关卡", "炸药"],
+    "cover": "gold-miner",
+    "accent": "#f59e0b",
+    "gradient": "linear-gradient(135deg, #38bdf8 0%, #fde68a 44%, #b45309 100%)",
+    "addedAt": "2026-12-30",
+    "isNew": true
+  },
+  {
     "id": "doudizhu",
     "title": "欢乐斗地主",
     "subtitle": "经典 54 张 · 叫/抢地主 · 王炸炸弹春天",
