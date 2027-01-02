@@ -519,6 +519,11 @@
   const FOOD_TARGET = 260;
   const POWERUP_TARGET = 7;
   const MIN_BOOST_LEN = 12;
+  // 操控灵敏度：玩家转向角速度 / 方向键转向速度 / 触屏摇杆起转死区
+  const PLAYER_TURN_RATE = 8.0;   // 玩家最大角速度 rad/s（原与 AI 共用 4.6）
+  const AI_TURN_RATE = 4.6;       // AI 保持原值，玩家相对更灵活
+  const KEY_TURN_RATE = 7.0;      // 键盘 ←→/A D 调节目标方向的速度（原 3.6）
+  const STEER_DEADZONE = 5;       // 触屏摇杆起转死区 px（原 8）
   const TIMED_SECONDS = 120;
   const STORAGE_KEY = 'snake_battle_web_v1';
 
@@ -956,10 +961,10 @@
       if (pointerSteer.active && pointerSteer.isTouch) {
         const dx = pointerSteer.cx - pointerSteer.ox;
         const dy = pointerSteer.cy - pointerSteer.oy;
-        if (Math.hypot(dx, dy) > 8) player.targetAngle = Math.atan2(dy, dx);
+        if (Math.hypot(dx, dy) > STEER_DEADZONE) player.targetAngle = Math.atan2(dy, dx);
       } else if (keys.left || keys.right) {
-        if (keys.left) player.targetAngle -= 3.6 * dt;
-        if (keys.right) player.targetAngle += 3.6 * dt;
+        if (keys.left) player.targetAngle -= KEY_TURN_RATE * dt;
+        if (keys.right) player.targetAngle += KEY_TURN_RATE * dt;
       } else if (mousePos.active) {
         const wx = (mousePos.x - viewW * 0.5) / cam.zoom + cam.x;
         const wy = (mousePos.y - viewH * 0.5) / cam.zoom + cam.y;
@@ -979,7 +984,7 @@
 
       // Smooth angular turn
       const diff = normAngle(s.targetAngle - s.angle);
-      const maxTurn = 4.6 * dt;
+      const maxTurn = (s.isPlayer ? PLAYER_TURN_RATE : AI_TURN_RATE) * dt;
       s.angle += Math.max(-maxTurn, Math.min(maxTurn, diff));
 
       const isBoost = s.boosting && s.score > MIN_BOOST_LEN;
